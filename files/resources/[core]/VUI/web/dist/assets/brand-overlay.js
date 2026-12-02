@@ -1,4 +1,44 @@
 (function () {
+  var SKINS = {
+    classic: 1,
+    flat: 1,
+    glass: 1,
+    square: 1,
+    soft: 1,
+    apple: 1,
+    vision: 1,
+    holo: 1,
+    editorial: 1,
+    neumorph: 1,
+    swiss: 1,
+    ink: 1,
+    dual: 1,
+    papier: 1
+  }
+
+  function normalizeSkin(id) {
+    id = String(id || '').toLowerCase()
+    if (id === 'neon' || id === 'terminal' || id === 'cards' || id === 'prism' || id === 'stack' || id === 'float3d') id = 'classic'
+    return SKINS[id] ? id : 'classic'
+  }
+
+  function setSkin(id) {
+    id = normalizeSkin(id)
+    var root = document.documentElement
+    root.setAttribute('data-vui-skin', id)
+    var sheets = document.querySelectorAll('[data-vui-skin-sheet]')
+    for (var i = 0; i < sheets.length; i++) {
+      var sheet = sheets[i]
+      var name = sheet.getAttribute('data-vui-skin-sheet')
+      // classic = skin.css overlay; others are attribute-scoped and stay enabled
+      if (name === 'classic') {
+        sheet.disabled = id !== 'classic'
+      } else {
+        sheet.disabled = false
+      }
+    }
+  }
+
   function setBrand(data) {
     if (!data || typeof data !== 'object') return
     var name = String(data.name || '').trim()
@@ -70,6 +110,9 @@
     if (msg.action === 'vui:setBranding') setBrand(msg.data)
     if (msg.action === 'vui:setOffset') setOffset(msg.data)
     if (msg.action === 'vui:setPreviewOffset') setPreviewOffset(msg.data)
+    if (msg.action === 'vui:setSkin') {
+      setSkin(msg.data && (msg.data.skin || msg.data.id || msg.data))
+    }
     if (msg.action === 'vui:setOrientation') {
       document.documentElement.classList.toggle('ui-orient-menu-h', msg.data && msg.data.orientation === 'horizontal')
     }
@@ -92,6 +135,15 @@
       headers: { 'Content-Type': 'application/json; charset=UTF-8' },
       body: '{}'
     }).then(function (r) { return r.json() }).then(setPreviewOffset).catch(function () {})
+    fetch('https://' + resource + '/vui:getSkin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+      body: '{}'
+    }).then(function (r) { return r.json() }).then(function (data) {
+      setSkin(data && (data.skin || data.id || data))
+    }).catch(function () {
+      setSkin('classic')
+    })
   }
 
   if (document.readyState === 'loading') {

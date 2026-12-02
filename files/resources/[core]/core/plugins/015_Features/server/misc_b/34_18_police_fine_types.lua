@@ -164,6 +164,65 @@ function PoliceFineTypes.Get(fineId)
     return row and publicRow(row) or nil
 end
 
+function PoliceFineTypes.Categories()
+    if not loaded then loadTypes() end
+    return allCategories()
+end
+
+function PoliceFineTypes.Add(data)
+    if not loaded then loadTypes() end
+    if type(data) ~= "table" then return { success = false, message = "Données invalides." } end
+    local label = cleanLabel(data.label)
+    local category = cleanCategory(data.category)
+    local amount = cleanAmount(data.amount)
+    if not label then return { success = false, message = "Indique un nom d'infraction." } end
+    if not category then return { success = false, message = "Catégorie invalide." } end
+    if not amount then return { success = false, message = "Montant invalide (1 à 5 000 000)." } end
+    local id = MiscB.Insert(
+        "INSERT INTO police_fine_types (label, category, amount) VALUES (?, ?, ?)",
+        { label, category, amount }
+    )
+    if not id then return { success = false, message = "Impossible d'enregistrer l'infraction." } end
+    types[#types + 1] = { id = id, label = label, category = category, amount = amount }
+    syncConfig()
+    return { success = true, id = id }
+end
+
+function PoliceFineTypes.Update(data)
+    if not loaded then loadTypes() end
+    if type(data) ~= "table" then return { success = false, message = "Données invalides." } end
+    local index, row = findIndex(data.id or data.fineId)
+    if not row then return { success = false, message = "Infraction introuvable." } end
+    local label = data.label ~= nil and cleanLabel(data.label) or row.label
+    local category = data.category ~= nil and cleanCategory(data.category) or row.category
+    local amount = data.amount ~= nil and cleanAmount(data.amount) or row.amount
+    if not label then return { success = false, message = "Nom invalide." } end
+    if not category then return { success = false, message = "Catégorie invalide." } end
+    if not amount then return { success = false, message = "Montant invalide." } end
+    row.label = label
+    row.category = category
+    row.amount = amount
+    types[index] = row
+    MiscB.Update(
+        "UPDATE police_fine_types SET label = ?, category = ?, amount = ? WHERE id = ?",
+        { label, category, amount, row.id }
+    )
+    syncConfig()
+    return { success = true }
+end
+
+function PoliceFineTypes.Delete(idOrData)
+    if not loaded then loadTypes() end
+    local id = idOrData
+    if type(idOrData) == "table" then id = idOrData.id or idOrData.fineId end
+    local index, row = findIndex(id)
+    if not row then return { success = false, message = "Infraction introuvable." } end
+    MiscB.Update("DELETE FROM police_fine_types WHERE id = ?", { row.id })
+    table.remove(types, index)
+    syncConfig()
+    return { success = true }
+end
+
 local function payload()
     if not loaded then loadTypes() end
     return {
@@ -191,57 +250,21 @@ end)
 
 MiscB.Cb("police:addFineType", function(source, data)
     if not staffOk(source) then return { success = false, ok = false, message = "Permission refusée." } end
-    if not loaded then loadTypes() end
-    if type(data) ~= "table" then return { success = false, ok = false, message = "Données invalides." } end
-    local label = cleanLabel(data.label)
-    local category = cleanCategory(data.category)
-    local amount = cleanAmount(data.amount)
-    if not label then return { success = false, ok = false, message = "Indique un nom d'infraction." } end
-    if not category then return { success = false, ok = false, message = "Catégorie invalide." } end
-    if not amount then return { success = false, ok = false, message = "Montant invalide (1 à 5 000 000)." } end
-    local id = MiscB.Insert(
-        "INSERT INTO police_fine_types (label, category, amount) VALUES (?, ?, ?)",
-        { label, category, amount }
-    )
-    if not id then return { success = false, ok = false, message = "Impossible d'enregistrer l'amende." } end
-    types[#types + 1] = { id = id, label = label, category = category, amount = amount }
-    syncConfig()
-    return { success = true, ok = true, id = id }
+    local res = PoliceFineTypes.Add(data)
+    res.ok = res.success == true
+    return res
 end)
 
 MiscB.Cb("police:updateFineType", function(source, data)
     if not staffOk(source) then return { success = false, ok = false, message = "Permission refusée." } end
-    if not loaded then loadTypes() end
-    if type(data) ~= "table" then return { success = false, ok = false, message = "Données invalides." } end
-    local index, row = findIndex(data.id or data.fineId)
-    if not row then return { success = false, ok = false, message = "Amende introuvable." } end
-    local label = data.label ~= nil and cleanLabel(data.label) or row.label
-    local category = data.category ~= nil and cleanCategory(data.category) or row.category
-    local amount = data.amount ~= nil and cleanAmount(data.amount) or row.amount
-    if not label then return { success = false, ok = false, message = "Nom invalide." } end
-    if not category then return { success = false, ok = false, message = "Catégorie invalide." } end
-    if not amount then return { success = false, ok = false, message = "Montant invalide." } end
-    row.label = label
-    row.category = category
-    row.amount = amount
-    types[index] = row
-    MiscB.Update(
-        "UPDATE police_fine_types SET label = ?, category = ?, amount = ? WHERE id = ?",
-        { label, category, amount, row.id }
-    )
-    syncConfig()
-    return { success = true, ok = true }
+    local res = PoliceFineTypes.Update(data)
+    res.ok = res.success == true
+    return res
 end)
 
 MiscB.Cb("police:deleteFineType", function(source, data)
     if not staffOk(source) then return { success = false, ok = false, message = "Permission refusée." } end
-    if not loaded then loadTypes() end
-    local id = data
-    if type(data) == "table" then id = data.id or data.fineId end
-    local index, row = findIndex(id)
-    if not row then return { success = false, ok = false, message = "Amende introuvable." } end
-    MiscB.Update("DELETE FROM police_fine_types WHERE id = ?", { row.id })
-    table.remove(types, index)
-    syncConfig()
-    return { success = true, ok = true }
+    local res = PoliceFineTypes.Delete(data)
+    res.ok = res.success == true
+    return res
 end)

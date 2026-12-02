@@ -578,6 +578,7 @@ VFW.ItemDescriptions = {
     ["foreuse"] = "Foreuse industrielle pour percer les coffres-forts.",
     ["laptop"] = "Ordinateur portable pour l'usage quotidien.",
     ["tablet"] = "Tablette tactile connectée avec accès aux applications.",
+    ["mdt"] = "MDT Police - Terminal de données mobiles pour les forces de l'ordre.",
     ["casque_audio"] = "Un casque audio de bonne qualité, idéal pour écouter de la musique.",
     ["pince"] = "Pince à cheveux utilisable permettant de s'attacher les cheveux.",
     ["pince_serflex"] = "Pince coupante pour retirer les serflex et liens.",

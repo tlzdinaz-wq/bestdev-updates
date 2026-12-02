@@ -82,11 +82,44 @@ end
 local function UpdateHudVisibility()
     VFW.Nui.HudVisible(not hideHUD)
 
-    if hideMinimap then
+    if hideMinimap or hideHUD then
         DisplayRadar(false)
     else
         DisplayRadar(true)
     end
+end
+
+--- Préférences d'affichage (Panel HUD) — utilisées par l'éditeur de layout
+function VFW.GetHudVisualPrefs()
+    return {
+        hideHUD = hideHUD == true,
+        hideMinimap = hideMinimap == true,
+        hideLogo = hideLogo == true,
+        hideIGInfo = hideIGInfo == true,
+        hideOxygen = hideOxygen == true,
+        hideVoiceChat = hideVoiceChat == true,
+        hideEco = GetResourceKvpString("hide_player_eco") == "1",
+        cinema = cinemaMode == true,
+    }
+end
+
+function VFW.ApplyHudVisualPrefs()
+    UpdateHudVisibility()
+    SendNUIMessage({ action = "nui:logo:visible", data = not hideLogo })
+    SendNUIMessage({ action = "nui:igInfo:visible", data = not hideIGInfo })
+    if TogglePlayerEcoHud then
+        TogglePlayerEcoHud(GetResourceKvpString("hide_player_eco") == "1")
+    end
+    if hideOxygen and VFW.SetOxygenBarHidden then
+        VFW.SetOxygenBarHidden(true)
+    end
+    if hideVoiceChat then
+        TriggerEvent("pma-voice:toggleUi", false)
+    end
+    SendNUIMessage({
+        action = "nui:minimapBorderVisible",
+        data = not hideMinimap and not hideHUD,
+    })
 end
 
 --- Public Territories Map state
@@ -199,6 +232,10 @@ end
 local function toggleMinimap(enabled)
     hideMinimap = enabled
     UpdateHudVisibility()
+    SendNUIMessage({
+        action = "nui:minimapBorderVisible",
+        data = not enabled,
+    })
 end
 
 local function toggleVoiceChat(enabled)
@@ -821,7 +858,6 @@ local giveSelectVehicleMenu = VUI:CreateSubMenu(vehiclesMenu, "Donner un véhicu
 local giveSelectPlayerMenu = VUI:CreateSubMenu(giveSelectVehicleMenu, "Choisir le destinataire", defaultBanner, true)
 local sellSelectVehicleMenu = VUI:CreateSubMenu(vehiclesMenu, "Vendre un véhicule", defaultBanner, true)
 local sellSelectPlayerMenu = VUI:CreateSubMenu(sellSelectVehicleMenu, "Choisir l'acheteur", defaultBanner, true)
-local visualOptionsMenu = VUI:CreateSubMenu(main, "Options Visuelles", defaultBanner, true)
 local vuiOptionsMenu = VUI:CreateSubMenu(main, "Options VUI", defaultBanner, true)
 local streamerOptionsMenu = VUI:CreateSubMenu(main, "Options Streamer", defaultBanner, true)
 local animationsMenu = VUI:CreateSubMenu(main, "Animations", defaultBanner, true)
@@ -907,11 +943,7 @@ local function renderMainMenu()
     -- ========== PARAMÈTRES ==========
     main.Separator("Paramètres")
 
-    -- Options visuelles
-    main.Button("Options Visuelles", "Cinéma, HUD, Minimap", nil, "chevron", false, function()
-    end, visualOptionsMenu)
-
-    main.Button("Options VUI (menu)", "Sons, positions des interfaces", nil, "chevron", false, function()
+    main.Button("Options VUI (menu)", "Sons, style menu, Panel HUD", nil, "chevron", false, function()
     end, vuiOptionsMenu)
 
     main.Button("Options Streamer", "Mode streamer, masquer les nouveaux joueurs", nil, "chevron", false, function()
@@ -1321,8 +1353,367 @@ end)
 --      VISUAL OPTIONS MENU RENDERING
 -- ==========================================
 
+local isHudPanelOpen = false
+local isHudPanelMinimized = false
+
+local HUD_COLOR_DEFAULTS = {
+    hunger = { 224, 184, 75 },
+    thirst = { 90, 167, 230 },
+    oxygen = { 79, 195, 247 },
+}
+
+local function readHudColor(key)
+    local def = HUD_COLOR_DEFAULTS[key] or { 255, 255, 255 }
+    local stored = GetResourceKvpString("hud_color_" .. key)
+    if stored then
+        local sr, sg, sb = stored:match("^(%d+),(%d+),(%d+)$")
+        if sr then
+            return { r = tonumber(sr), g = tonumber(sg), b = tonumber(sb) }
+        end
+    end
+    return { r = def[1], g = def[2], b = def[3] }
+end
+
+local DEFAULT_MAP_BORDER = {
+    enabled = true,
+    preset = "classic",
+    shape = "rect",
+    color = "#ffffff",
+    alpha = 70,
+    width = 2.5,
+    radius = 16,
+    glow = 0,
+    inset = 0,
+}
+
+local function readMapBorder()
+    local out = {}
+    for k, v in pairs(DEFAULT_MAP_BORDER) do out[k] = v end
+    local raw = GetResourceKvpString("hud_map_border_v1")
+    if type(raw) == "string" and raw ~= "" then
+        local ok, decoded = pcall(json.decode, raw)
+        if ok and type(decoded) == "table" then
+            for k, v in pairs(decoded) do
+                if out[k] ~= nil and v ~= nil then out[k] = v end
+            end
+        end
+    end
+    return out
+end
+
+local mapBorder = readMapBorder()
+
+local function applyMapBorderNui()
+    -- Contour / forme map désactivés : minimap GTA native uniquement.
+    if VFW.HudLayout and VFW.HudLayout.SetMinimapShape then
+        VFW.HudLayout.SetMinimapShape("rect")
+    end
+    mapBorder.enabled = false
+    mapBorder.shape = "rect"
+    SendNUIMessage({
+        action = "nui:minimapBorder",
+        data = {
+            enabled = false,
+            shape = "rect",
+            color = mapBorder.color or "#ffffff",
+            alpha = 0,
+            width = 0,
+            radius = 16,
+            glow = 0,
+            inset = 0,
+        },
+    })
+end
+
+local function buildHudPanelState()
+    local theme = GetResourceKvpString("hud_theme") or "neon"
+    if theme == "circles-v" then theme = "circles" end
+    if theme ~= "neon" and theme ~= "circles" and theme ~= "minimal" then
+        theme = "neon"
+    end
+    local orient = GetResourceKvpString("hud_status_orient") or "v"
+    if orient ~= "v" and orient ~= "h" then orient = "v" end
+    local size = GetResourceKvpString("hud_status_size") or "md"
+    if size ~= "sm" and size ~= "md" and size ~= "lg" and size ~= "xl" then
+        size = "md"
+    end
+    local canStaff = VFW.PlayerGlobalData and VFW.PlayerGlobalData.permissions and VFW.PlayerGlobalData.permissions["staff_menu"]
+    local eco = GetEcoHudCustom and GetEcoHudCustom() or nil
+
+    return {
+        theme = theme,
+        statusOrient = orient,
+        statusSize = size,
+        hpStyle = GetResourceKvpString("hud_hp_style") or "default",
+        colors = {
+            hunger = readHudColor("hunger"),
+            thirst = readHudColor("thirst"),
+            oxygen = readHudColor("oxygen"),
+        },
+        cinema = cinemaMode,
+        hideMinimap = hideMinimap,
+        hideHUD = hideHUD,
+        hideOxygen = hideOxygen,
+        hideLogo = hideLogo,
+        hideIGInfo = hideIGInfo,
+        hideVoiceChat = hideVoiceChat,
+        hideEco = GetResourceKvpString("hide_player_eco") == "1",
+        eco = eco,
+        mapBorder = mapBorder,
+        compass = compassEnabled,
+        doorlockDetail = doorlockDetailEnabled,
+        canHideDisconnects = canStaff == true,
+        hideDisconnects = VFW.HidePlayerDroppedText == true,
+    }
+end
+
+function CloseHudPanel()
+    if not isHudPanelOpen then return end
+    isHudPanelOpen = false
+    isHudPanelMinimized = false
+    SendNUIMessage({ action = "hudpanel:close" })
+    if VFW.Nui and VFW.Nui.Focus then
+        VFW.Nui.Focus(false)
+    end
+end
+
+local function RestoreHudPanel()
+    if not isHudPanelOpen or not isHudPanelMinimized then return end
+    isHudPanelMinimized = false
+    SendNUIMessage({ action = "hudpanel:restore" })
+    if VFW.Nui and VFW.Nui.Focus then
+        VFW.Nui.Focus(true)
+    end
+end
+
+local function MinimizeHudPanel()
+    if not isHudPanelOpen or isHudPanelMinimized then return end
+    isHudPanelMinimized = true
+    SendNUIMessage({ action = "hudpanel:minimized" })
+    if VFW.Nui and VFW.Nui.Focus then
+        VFW.Nui.Focus(false)
+    end
+end
+
+function OpenHudPanel()
+    if IsPlayerInTIG and IsPlayerInTIG() then
+        VFW.ShowNotification({ type = "ROUGE", content = "Les réglages sont désactivés pendant les TIG" })
+        return
+    end
+    if (Death and Death.isDead) or (VFW.PlayerData and VFW.PlayerData.dead) then
+        return
+    end
+
+    CreateThread(function()
+        Wait(40)
+        pcall(function()
+            exports["VUI"]:CloseAll()
+        end)
+        Wait(80)
+        isHudPanelOpen = true
+        isHudPanelMinimized = false
+        applyMapBorderNui()
+        TriggerEvent("vfw:statusHUD:setSize", "md")
+        TriggerEvent("vfw:statusHUD:setHPStyle", "default")
+        SendNUIMessage({
+            action = "hudpanel:open",
+            data = buildHudPanelState(),
+        })
+        if VFW.Nui and VFW.Nui.Focus then
+            VFW.Nui.Focus(true)
+        end
+
+        -- G pour réafficher la tablette quand elle est cachée
+        while isHudPanelOpen do
+            if isHudPanelMinimized then
+                if VFW.ShowHelpNotification then
+                    VFW.ShowHelpNotification("~INPUT_DETONATE~ Réafficher le Panel HUD")
+                end
+                if IsControlJustPressed(0, 47) then -- G
+                    RestoreHudPanel()
+                end
+            end
+            Wait(0)
+        end
+    end)
+end
+
+local function ensureDecoded(data)
+    if data == nil or data == json.null then return nil end
+    if type(data) == "string" then
+        local ok, decoded = pcall(json.decode, data)
+        if ok then return decoded end
+    end
+    return data
+end
+
+RegisterNUICallback("hudpanel:close", function(_, cb)
+    CloseHudPanel()
+    cb({ ok = true })
+end)
+
+RegisterNUICallback("hudpanel:minimize", function(_, cb)
+    MinimizeHudPanel()
+    cb({ ok = true })
+end)
+
+RegisterNUICallback("hudpanel:setTheme", function(data, cb)
+    data = ensureDecoded(data) or {}
+    TriggerEvent("vfw:statusHUD:setTheme", data.theme or "neon")
+    TriggerEvent("vfw:statusHUD:setSize", "md")
+    TriggerEvent("vfw:statusHUD:setHPStyle", "default")
+    cb({ ok = true })
+end)
+
+RegisterNUICallback("hudpanel:setStatusOrient", function(data, cb)
+    data = ensureDecoded(data) or {}
+    TriggerEvent("vfw:statusHUD:setOrient", data.orient or "v")
+    cb({ ok = true })
+end)
+
+RegisterNUICallback("hudpanel:setStatusSize", function(data, cb)
+    data = ensureDecoded(data) or {}
+    TriggerEvent("vfw:statusHUD:setSize", data.size or "md")
+    cb({ ok = true })
+end)
+
+RegisterNUICallback("hudpanel:setHPStyle", function(data, cb)
+    data = ensureDecoded(data) or {}
+    TriggerEvent("vfw:statusHUD:setHPStyle", data.style or "default")
+    cb({ ok = true })
+end)
+
+RegisterNUICallback("hudpanel:setColor", function(data, cb)
+    data = ensureDecoded(data) or {}
+    local key = data.key
+    local r, g, b = tonumber(data.r), tonumber(data.g), tonumber(data.b)
+    if key and r and g and b then
+        TriggerEvent("vfw:statusHUD:setColor", key, r, g, b)
+        if data.preview then
+            SendNUIMessage({
+                action = "nui:StatusHUD:preview",
+                data = { key = key, visible = true, percent = 75 },
+            })
+        else
+            SendNUIMessage({
+                action = "nui:StatusHUD:preview",
+                data = { key = nil, visible = false },
+            })
+        end
+    end
+    cb({ ok = true })
+end)
+
+RegisterNUICallback("hudpanel:resetColors", function(_, cb)
+    TriggerEvent("vfw:statusHUD:resetColors")
+    cb({
+        ok = true,
+        colors = {
+            hunger = "#e0b84b",
+            thirst = "#5aa7e6",
+            oxygen = "#4fc3f7",
+        },
+    })
+end)
+
+RegisterNUICallback("hudpanel:setEcoCustom", function(data, cb)
+    data = ensureDecoded(data) or {}
+    if ApplyEcoHudCustom and type(data.eco) == "table" then
+        ApplyEcoHudCustom(data.eco)
+    end
+    cb({ ok = true })
+end)
+
+RegisterNUICallback("hudpanel:setMapBorder", function(data, cb)
+    data = ensureDecoded(data) or {}
+    local next = data.mapBorder
+    if type(next) == "table" then
+        for k, v in pairs(DEFAULT_MAP_BORDER) do
+            if next[k] ~= nil then mapBorder[k] = next[k] end
+        end
+        SetResourceKvp("hud_map_border_v1", json.encode(mapBorder))
+        applyMapBorderNui()
+    end
+    cb({ ok = true })
+end)
+
+RegisterNUICallback("hudpanel:toggle", function(data, cb)
+    data = ensureDecoded(data) or {}
+    local key = data.key
+    local value = data.value == true
+    if key == "cinema" then
+        toggleCinemaMode(value)
+    elseif key == "hideMinimap" then
+        toggleMinimap(value)
+    elseif key == "hideHUD" then
+        toggleHUD(value)
+    elseif key == "hideOxygen" then
+        toggleOxygen(value)
+    elseif key == "hideLogo" then
+        toggleLogo(value)
+    elseif key == "hideIGInfo" then
+        toggleIGInfo(value)
+    elseif key == "hideVoiceChat" then
+        toggleVoiceChat(value)
+    elseif key == "hideEco" then
+        if TogglePlayerEcoHud then
+            TogglePlayerEcoHud(value)
+        else
+            SetResourceKvp("hide_player_eco", value and "1" or "0")
+        end
+    elseif key == "compass" then
+        toggleCompass(value)
+    elseif key == "doorlockDetail" then
+        doorlockDetailEnabled = value
+        SetResourceKvp("doorlock_detail_enabled", value and "1" or "0")
+        TriggerEvent("core:doorlock:setDetailMode", value)
+    elseif key == "hideDisconnects" then
+        VFW.HidePlayerDroppedText = value
+    end
+    cb({ ok = true })
+end)
+
+RegisterNUICallback("hudpanel:startEditor", function(_, cb)
+    CloseHudPanel()
+    CreateThread(function()
+        Wait(80)
+        if VFW.HudLayout and VFW.HudLayout.StartEditor then
+            VFW.HudLayout.StartEditor()
+        end
+    end)
+    cb({ ok = true })
+end)
+
+RegisterNUICallback("hudpanel:resetLayout", function(_, cb)
+    if VFW.HudLayout and VFW.HudLayout.Reset then
+        VFW.HudLayout.Reset()
+    end
+    cb({ ok = true })
+end)
+
 local function renderVuiOptionsMenu()
     vuiOptionsMenu.Separator("Interface VUI")
+
+    local skinLabels = { "Classique", "Plat", "Glass", "Carré", "Soft", "Apple", "Vision", "Holo Depth", "Editorial", "Neumorph", "Swiss", "Ink Wash", "Dual Tone", "Papier ancien" }
+    local skinIds = { "classic", "flat", "glass", "square", "soft", "apple", "vision", "holo", "editorial", "neumorph", "swiss", "ink", "dual", "papier" }
+    local currentSkinIndex = 1
+    local savedSkin = "classic"
+    pcall(function()
+        savedSkin = exports["VUI"]:GetSkin() or "classic"
+    end)
+    for i, id in ipairs(skinIds) do
+        if id == savedSkin then
+            currentSkinIndex = i
+            break
+        end
+    end
+
+    vuiOptionsMenu.List("Style du menu", "Apparence de tous les menus VUI", false, skinLabels, currentSkinIndex, function(index)
+        local skin = skinIds[index] or "classic"
+        pcall(function()
+            exports["VUI"]:SetSkin(skin)
+        end)
+    end)
 
     vuiOptionsMenu.Checkbox("Sons du menu", "Activer/désactiver les sons VUI", false, vuiSoundEnabled, function(checked)
         vuiSoundEnabled = checked
@@ -1330,23 +1721,8 @@ local function renderVuiOptionsMenu()
         exports["VUI"]:SetSoundEnabled(checked)
     end)
 
-    vuiOptionsMenu.Button("Déplacer les interfaces", "Tes positions perso. Tant que tu n'as pas validé, tu suis le layout serveur", nil, "chevron", false, function()
-        CreateThread(function()
-            Wait(40)
-            pcall(function()
-                exports["VUI"]:CloseAll()
-            end)
-            Wait(80)
-            if VFW.HudLayout and VFW.HudLayout.StartEditor then
-                VFW.HudLayout.StartEditor()
-            end
-        end)
-    end)
-
-    vuiOptionsMenu.Button("Réinitialiser les positions", "Effacer tes positions perso et suivre le layout serveur", nil, "chevron", false, function()
-        if VFW.HudLayout and VFW.HudLayout.Reset then
-            VFW.HudLayout.Reset()
-        end
+    vuiOptionsMenu.Button("Panel HUD", "Tablette de personnalisation complète du HUD", nil, "chevron", false, function()
+        OpenHudPanel()
     end)
 
     local currentMaxItems = VUI:GetMaxItems()
@@ -1366,146 +1742,6 @@ local function renderVuiOptionsMenu()
         SetResourceKvpFloat("xsound_master_volume", normalized)
         exports.xsound:setMasterVolume(normalized)
     end)
-end
-
-local function renderVisualOptionsMenu()
-    visualOptionsMenu.Separator("Thème HUD")
-
-    -- Trois modèles (skin/status-hud.css) : Cristal (capsules), Orbes (sphères), Pulse (filets).
-    local themeNames = { "Cristal", "Orbes", "Pulse" }
-    local themeValues = { "neon", "circles", "minimal" }
-    local currentThemeIndex = 1
-    local savedTheme = GetResourceKvpString("hud_theme") or "neon"
-    if savedTheme == "circles-v" then savedTheme = "circles" end -- l'ancien thème vertical n'existe plus
-   for i, v in ipairs(themeValues) do
-        if v == savedTheme then currentThemeIndex = i break end
-    end
-
-    visualOptionsMenu.List("Style du HUD", "Choisir l'apparence des barres de statut", false, themeNames, currentThemeIndex, function(index, value)
-        local theme = themeValues[index]
-        TriggerEvent("vfw:statusHUD:setTheme", theme)
-    end)
-
-    local hudColorDefs = {
-        { key = "hunger", label = "Couleur Faim",    icon = "", default = { 224, 184, 75 } },
-        { key = "thirst", label = "Couleur Soif",    icon = "", default = { 90,  167, 230 } },
-        { key = "oxygen", label = "Couleur Oxygène", icon = "", default = { 79,  195, 247 } },
-    }
-
-    for _, def in ipairs(hudColorDefs) do
-        local stored = GetResourceKvpString("hud_color_" .. def.key)
-        local r, g, b = def.default[1], def.default[2], def.default[3]
-        if stored then
-            local sr, sg, sb = stored:match("^(%d+),(%d+),(%d+)$")
-            if sr then r, g, b = tonumber(sr), tonumber(sg), tonumber(sb) end
-        end
-        local origR, origG, origB = r, g, b
-        local title = ("%s %s"):format(def.icon, def.label)
-        local subtitle = ("Choisir la couleur (%d, %d, %d)"):format(r, g, b)
-        visualOptionsMenu.Button(title, subtitle, nil, "chevron", false, function()
-            visualOptionsMenu.RoleColorPicker(r, g, b, def.label:upper(),
-                function(nr, ng, nb)
-                    TriggerEvent("vfw:statusHUD:setColor", def.key, nr, ng, nb)
-                end,
-                function(nr, ng, nb)
-                    TriggerEvent("vfw:statusHUD:setColor", def.key, nr, ng, nb)
-                    visualOptionsMenu.refresh()
-                end,
-                function()
-                    TriggerEvent("vfw:statusHUD:setColor", def.key, origR, origG, origB)
-                end
-            )
-        end)
-    end
-
-    visualOptionsMenu.Button(":refresh: Remettre les couleurs par défaut", "Réinitialise faim, soif et oxygène", nil, "chevron", false, function()
-        TriggerEvent("vfw:statusHUD:resetColors")
-        visualOptionsMenu.refresh()
-    end)
-
-    -- Style des barres de vie / armure
-    local hpStyleNames  = { "Standard", "Large" }
-    local hpStyleValues = { "default", "wide" }
-    local savedHpStyle  = GetResourceKvpString("hud_hp_style") or "default"
-   local hpStyleIndex  = 1
-    for i, v in ipairs(hpStyleValues) do
-        if v == savedHpStyle then hpStyleIndex = i break end
-    end
-
-    visualOptionsMenu.List("Style barres vie/armure", "Standard ou large (toute la minimap)", false, hpStyleNames, hpStyleIndex, function(index)
-        TriggerEvent("vfw:statusHUD:setHPStyle", hpStyleValues[index])
-    end)
-
-    visualOptionsMenu.Separator("Options d'affichage")
-
-    visualOptionsMenu.Checkbox("Mode Cinéma", "Bandes noires", false, cinemaMode, function(checked)
-        toggleCinemaMode(checked)
-    end)
-
-    visualOptionsMenu.Checkbox("Masquer Minimap", "Cache la minimap (carte)", false, hideMinimap, function(checked)
-        toggleMinimap(checked)
-    end)
-
-    visualOptionsMenu.Checkbox("Masquer HUD", "Soif, faim, vie et infos", false, hideHUD, function(checked)
-        toggleHUD(checked)
-    end)
-
-    visualOptionsMenu.Checkbox("Masquer Oxygène", "Cache la barre d'oxygène", false, hideOxygen, function(checked)
-        toggleOxygen(checked)
-    end)
-
-    visualOptionsMenu.Checkbox("Masquer Logo Serveur", "Cache le logo " .. VFW.BrandName() .. " en haut", false, hideLogo, function(checked)
-        toggleLogo(checked)
-    end)
-
-    visualOptionsMenu.Checkbox("Masquer Informations IG", "Cache nom/prénom et ID en haut", false, hideIGInfo, function(checked)
-        toggleIGInfo(checked)
-    end)
-
-    visualOptionsMenu.Checkbox("Masquer Chat Vocal", "Cache l'indicateur de voix", false, hideVoiceChat, function(checked)
-        toggleVoiceChat(checked)
-    end)
-
-    visualOptionsMenu.Checkbox("Masquer Job et argent", "Cache métier, gang, liquide et banque", false, GetResourceKvpString("hide_player_eco") == "1", function(checked)
-        if TogglePlayerEcoHud then
-            TogglePlayerEcoHud(checked)
-        else
-            SetResourceKvp("hide_player_eco", checked and "1" or "0")
-        end
-    end)
-
-    if EcoHudStyleList and EcoHudStyleId and ApplyEcoHudStyle then
-        local _, ecoStyleIndex = EcoHudStyleId()
-        visualOptionsMenu.List("Style Job et argent", "Classique, verre, néon, ruban, orbes, ligne, colonnes, tickets, hexagones, pile, jetons ou reçu", false, EcoHudStyleList(), ecoStyleIndex, function(index)
-            local labels = EcoHudStyleList()
-            ApplyEcoHudStyle(EcoHudStyleAt(index))
-            VFW.ShowNotification({
-                type = "VERT",
-                content = "Style job : " .. (labels[index] or "Classique"),
-            })
-        end)
-    end
-
-    visualOptionsMenu.Checkbox("Boussole", "Afficher une boussole en haut de l'écran", false, compassEnabled, function(checked)
-        toggleCompass(checked)
-    end)
-
-    visualOptionsMenu.Checkbox("Détails portes", "Afficher le texte 'Verrouillée - Appuyez sur E'", false, doorlockDetailEnabled, function(checked)
-        doorlockDetailEnabled = checked
-        SetResourceKvp("doorlock_detail_enabled", checked and "1" or "0")
-        TriggerEvent("core:doorlock:setDetailMode", checked)
-    end)
-
-    if VFW.PlayerGlobalData and VFW.PlayerGlobalData.permissions and VFW.PlayerGlobalData.permissions["staff_menu"] then
-        visualOptionsMenu.Checkbox("Masquer Déconnexions", "Cache les messages de déconnexion des joueurs", false, VFW.HidePlayerDroppedText, function(checked)
-            VFW.HidePlayerDroppedText = checked
-            if checked then
-                VFW.ShowNotification({ type = 'VERT', content = "Affichage des déconnexions désactivé." })
-            else
-                VFW.ShowNotification({ type = 'VERT', content = "Affichage des déconnexions activé." })
-            end
-        end)
-    end
 end
 
 -- ==========================================
@@ -2597,34 +2833,6 @@ sellSelectPlayerMenu.OnOpen(function()
     renderSellSelectPlayerMenu()
 end)
 
-visualOptionsMenu.OnOpen(function()
-    renderVisualOptionsMenu()
-end)
-
-local function setHudPreview(key, visible)
-    SendNUIMessage({
-        action = "nui:StatusHUD:preview",
-        data = { key = key, visible = visible, percent = 75 }
-    })
-end
-
-visualOptionsMenu.OnIndexChange(function(_, item)
-    local title = item and item.props and item.props.title or ""
-   if title:find("Couleur Faim", 1, true) then
-        setHudPreview("hunger", true)
-    elseif title:find("Couleur Soif", 1, true) then
-        setHudPreview("thirst", true)
-    elseif title:find("Couleur Oxygène", 1, true) then
-        setHudPreview("oxygen", true)
-    else
-        setHudPreview(nil, false)
-    end
-end)
-
-visualOptionsMenu.OnClose(function()
-    setHudPreview(nil, false)
-end)
-
 vuiOptionsMenu.OnOpen(function()
     renderVuiOptionsMenu()
 end)
@@ -2878,17 +3086,7 @@ RegisterNetEvent("vfw:openPersonalMenu", function()
 end)
 
 RegisterNetEvent("vfw:openVisualOptions", function()
-    if IsPlayerInTIG() then
-        VFW.ShowNotification({
-            type = "ROUGE",
-            content = "Les réglages sont désactivés pendant les TIG"
-        })
-        return
-    end
-    if Death.isDead or (VFW.PlayerData and VFW.PlayerData.dead) then
-        return
-    end
-    visualOptionsMenu.open()
+    OpenHudPanel()
 end)
 
 -- ==========================================
@@ -2956,6 +3154,10 @@ end)
 RegisterNetEvent("vfw:onPlayerLoaded", function()
     -- Restaurer l'état des sons VUI (Lua + NUI JS via export)
     exports["VUI"]:SetSoundEnabled(vuiSoundEnabled)
+    CreateThread(function()
+        Wait(1200)
+        applyMapBorderNui()
+    end)
 
     -- Apply default hide states to UI (name and street hidden by default)
 

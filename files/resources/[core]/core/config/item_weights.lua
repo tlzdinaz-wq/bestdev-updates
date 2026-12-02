@@ -505,6 +505,7 @@ VFW.ItemWeights = {
     ["foreuse"] = 500,
     ["laptop"] = 400,
     ["tablet"] = 120,
+    ["mdt"] = 120,
     ["casque_audio"] = 60,
     ["pince"] = 200,
     ["pince_serflex"] = 100,

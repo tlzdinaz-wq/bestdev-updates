@@ -4,12 +4,12 @@
 -- Modern announcement system using the UI notification system
 -- Uses the regular notification system which appears in the UI
 
+local DEFAULT_DURATION = 5
+
 -- Server announcement handler (RED)
 RegisterNetEvent("vfw:staff:serverAnnouncement", function(title, message, duration, senderName)
-    -- Afficher uniquement le message
     local displayMessage = message
 
-    -- Send as announcement UI (top center)
     SendNUIMessage({
         action = "nui:hud:create-announcement",
         data = {
@@ -20,11 +20,10 @@ RegisterNetEvent("vfw:staff:serverAnnouncement", function(title, message, durati
             mainColor = "red",
             logo = VFW.CDN.Get("hud/notifications/sirenLights.png"),
             mainMessage = displayMessage,
-            duration = duration or 12
+            duration = duration or DEFAULT_DURATION
         }
     })
 
-    -- Play sound effect
     PlaySoundFrontend(-1, "Boss_Blipped", "GTAO_Magnate_Hunt_Boss_SoundSet", 1)
 end)
 
@@ -40,7 +39,7 @@ RegisterNetEvent("vfw:seisme:announcement", function(title, message, duration)
             mainColor = "gold",
             logo = VFW.CDN.Get("hud/notifications/sirenLights.png"),
             mainMessage = message,
-            duration = duration or 10
+            duration = duration or DEFAULT_DURATION
         }
     })
     PlaySoundFrontend(-1, "CHECKPOINT_PERFECT", "HUD_MINI_GAME_SOUNDSET", 1)
@@ -57,7 +56,7 @@ RegisterNetEvent("vfw:seisme:announcement:end", function(title, message, duratio
             mainColor = "blue",
             logo = VFW.CDN.Get("hud/notifications/sirenLights.png"),
             mainMessage = message,
-            duration = duration or 8
+            duration = duration or 4
         }
     })
     PlaySoundFrontend(-1, "CHECKPOINT_NORMAL", "HUD_MINI_GAME_SOUNDSET", 1)
@@ -65,10 +64,8 @@ end)
 
 -- Staff announcement handler (GOLD)
 RegisterNetEvent("vfw:staff:staffAnnouncement", function(title, message, duration, senderName)
-    -- Afficher uniquement le message
     local displayMessage = message
 
-    -- Send as announcement UI (top center)
     SendNUIMessage({
         action = "nui:hud:create-announcement",
         data = {
@@ -79,11 +76,10 @@ RegisterNetEvent("vfw:staff:staffAnnouncement", function(title, message, duratio
             mainColor = "gold",
             logo = VFW.CDN.Get("hud/notifications/sirenLights.png"),
             mainMessage = displayMessage,
-            duration = duration or 10
+            duration = duration or DEFAULT_DURATION
         }
     })
 
-    -- Play sound effect
     PlaySoundFrontend(-1, "CHECKPOINT_PERFECT", "HUD_MINI_GAME_SOUNDSET", 1)
 end)
 
@@ -101,25 +97,24 @@ RegisterNetEvent("vfw:staff:zoneAnnouncement", function(title, message, duration
             mainColor = "red",
             logo = VFW.CDN.Get("hud/notifications/sirenLights.png"),
             mainMessage = displayMessage,
-            duration = duration or 8
+            duration = duration or 4
         }
     })
 
-    -- Play sound effect
     PlaySoundFrontend(-1, "CHECKPOINT_NORMAL", "HUD_MINI_GAME_SOUNDSET", 1)
 end)
 
 -- Direct handlers for big announcements
 RegisterNetEvent("vfw:staff:bigServerAnnouncement", function(message, senderName)
-    TriggerEvent("vfw:staff:serverAnnouncement", "ANNONCE SERVEUR", message, 12, senderName)
+    TriggerEvent("vfw:staff:serverAnnouncement", "ANNONCE SERVEUR", message, DEFAULT_DURATION, senderName)
 end)
 
 RegisterNetEvent("vfw:staff:bigStaffAnnouncement", function(message, senderName)
-    TriggerEvent("vfw:staff:staffAnnouncement", "ANNONCE STAFF", message, 10, senderName)
+    TriggerEvent("vfw:staff:staffAnnouncement", "ANNONCE STAFF", message, DEFAULT_DURATION, senderName)
 end)
 
 RegisterNetEvent("vfw:staff:bigZoneAnnouncement", function(message, senderName)
-    TriggerEvent("vfw:staff:zoneAnnouncement", "ANNONCE SERVEUR", message, 8, senderName)
+    TriggerEvent("vfw:staff:zoneAnnouncement", "ANNONCE SERVEUR", message, 4, senderName)
 end)
 
 RegisterNetEvent("vfw:staff:zoneAnnouncementConfirm", function(radius, count)
@@ -146,7 +141,7 @@ RegisterNetEvent("vfw:staff:playerMessage", function(message, duration, senderTy
             mainColor = "red",
             logo = VFW.CDN.Get("hud/notifications/sirenLights.png"),
             mainMessage = message,
-            duration = duration or 8
+            duration = duration or 4
         }
     })
 

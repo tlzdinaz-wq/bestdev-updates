@@ -275,7 +275,12 @@ RegisterNetEvent("core:fleeca:startHack", function(bankId)
 
     Fleeca.hacking[id] = { source = source, startedAt = IL.Now() }
     TriggerClientEvent("core:fleeca:syncHackingState", -1, id, true, source)
-    IL.AlertPolice("core:fleeca:createPoliceBlip", id, math.floor(Fleeca.settings.policeBlipDuration * 60000))
+    IL.AlertPolice(
+        "core:fleeca:createPoliceBlip",
+        id,
+        math.floor(Fleeca.settings.policeBlipDuration * 60000),
+        { x = bank.pos.x, y = bank.pos.y, z = bank.pos.z, name = bank.name }
+    )
 end)
 
 RegisterNetEvent("core:fleeca:completeHack", function(bankId)

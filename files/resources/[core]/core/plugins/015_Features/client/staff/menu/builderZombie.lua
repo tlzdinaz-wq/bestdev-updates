@@ -5,16 +5,23 @@ function StaffMenu.BuildZombieMenu()
     StaffMenu.builderZombie.Separator("CREATION")
 
     StaffMenu.builderZombie.Button("DESSINER UNE ZONE", "Ouvrir la carte interactive pour dessiner un polygone", nil, "chevron", false, function()
-        StaffMenu.builderZombie.close()
+        -- Même schéma que CARTE ZONES SAFE : sinon le hub Gestion reste ouvert,
+        -- reprend le focus (vui:hub:ended) et laisse la tablette zombie sans souris.
+        exports['VUI']:CloseAll()
+        if StaffMenu.IsGestionHubOpen and StaffMenu.IsGestionHubOpen() then
+            StaffMenu.CloseGestionHub()
+        end
         SetTimeout(200, function()
             exports['core']:OpenZombieZoneDrawer()
         end)
+        return false
     end)
 
     StaffMenu.builderZombie.Separator("GESTION")
 
+    -- Ne pas TriggerServerCallback ici : le clic VUI yield sinon ~15s et
+    -- VUI_CurrentMenu peut devenir nil avant l'ouverture du submenu.
     StaffMenu.builderZombie.Button("LISTE DES ZONES", "Voir et gérer toutes les zones zombie", nil, "chevron", false, function()
-        zombieZonesCache = TriggerServerCallback("zombie:getZones") or {}
     end, StaffMenu.builderZombieList)
 end
 
@@ -209,6 +216,7 @@ StaffMenu.builderZombie.OnOpen(function()
 end)
 
 StaffMenu.builderZombieList.OnOpen(function()
+    zombieZonesCache = TriggerServerCallback("zombie:getZones") or {}
     StaffMenu.BuildZombieListMenu()
 end)
 

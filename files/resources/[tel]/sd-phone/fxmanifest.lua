@@ -55,6 +55,7 @@ files {
 dependencies {
     'ox_lib',
     'oxmysql',
+    'core', -- VFW : doit etre demarre avant la detection framework (bridge/shared/framework.lua)
 }
 
 provide 'lb-phone'

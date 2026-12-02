@@ -489,6 +489,7 @@ RegisterNuiCallback("police:watchCamera", function(data, cb)
     end
 
     VFW.Nui.Focus(false)
+    SendNUIMessage({ action = "mdtApple:minimized", data = {} })
     SendNUIMessage({ action = "nui:PolicePanel:minimized", data = {} })
     SendNUIMessage({ action = "nui:PolicePanel:cameraOverlay", data = {
         id     = cam.id,
@@ -505,7 +506,8 @@ RegisterNuiCallback("police:watchCamera", function(data, cb)
         Wait(100)
         SendNUIMessage({ action = "nui:PolicePanel:cameraOverlay" })
         VFW.Nui.Focus(true)
-        SendNUIMessage({ action = "nui:PolicePanel:restore", data = {} })
+        SendNUIMessage({ action = "mdtApple:restore", data = {} })
+        SendNUIMessage({ action = "nui:PolicePanel:visible", data = false })
     end)
 end)
 
@@ -528,7 +530,8 @@ AddEventHandler("onResourceStop", function(resource)
         DisplayRadar(true)
         TriggerEvent("pma-voice:toggleUi", true)
         SendNUIMessage({ action = "nui:PolicePanel:cameraOverlay" })
-        SendNUIMessage({ action = "nui:PolicePanel:restore", data = {} })
+        SendNUIMessage({ action = "mdtApple:restore", data = {} })
+        SendNUIMessage({ action = "nui:PolicePanel:visible", data = false })
     end
 
     -- Supprimer les entités de caméras placées

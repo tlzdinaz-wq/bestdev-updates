@@ -85,6 +85,52 @@ local function SendLogoPosition()
     })
 end
 
+local VALID_BASE_THEMES = { neon = true, circles = true, minimal = true }
+local VALID_SIZES = { sm = true, md = true, lg = true, xl = true }
+local VALID_ORIENT = { v = true, h = true }
+
+local function normalizeBaseTheme(theme)
+    if theme == "circles-v" then return "circles" end
+    if VALID_BASE_THEMES[theme] then return theme end
+    return "neon"
+end
+
+local hudThemeBase = normalizeBaseTheme(GetResourceKvpString("hud_theme") or "neon")
+local hudOrient = GetResourceKvpString("hud_status_orient") or "v"
+if not VALID_ORIENT[hudOrient] then hudOrient = "v" end
+SetResourceKvp("hud_status_orient", hudOrient)
+
+local hudSize = GetResourceKvpString("hud_status_size") or "md"
+if not VALID_SIZES[hudSize] then hudSize = "md" end
+SetResourceKvp("hud_status_size", hudSize)
+
+local hudHPStyle = GetResourceKvpString("hud_hp_style") or "default"
+if hudHPStyle ~= "default" and hudHPStyle ~= "wide" and hudHPStyle ~= "slim" then
+    hudHPStyle = "default"
+end
+
+local function resolveTheme()
+    -- React : "circles" = rangée horizontale, "circles-v" = pile verticale.
+    if hudThemeBase == "circles" then
+        if hudOrient == "v" then
+            return "circles-v"
+        end
+        return "circles"
+    end
+    return hudThemeBase
+end
+
+local hudTheme = resolveTheme()
+SetResourceKvp("hud_theme", hudTheme)
+
+local function pushStatusLook()
+    hudTheme = resolveTheme()
+    SendNUIMessage({ action = "nui:StatusHUD:theme", data = hudTheme })
+    SendNUIMessage({ action = "nui:StatusHUD:orient", data = hudOrient })
+    SendNUIMessage({ action = "nui:StatusHUD:size", data = hudSize })
+    SendNUIMessage({ action = "nui:StatusHUD:hpStyle", data = hudHPStyle })
+end
+
 --- ShowStatusHUD
 ---@param show any
 function ShowStatusHUD(show)
@@ -101,6 +147,7 @@ function ShowStatusHUD(show)
 
         -- Sync VUI logo position
         SendLogoPosition()
+        pushStatusLook()
     end
 
     SendNUIMessage({
@@ -168,29 +215,46 @@ RegisterNUICallback("nui:logo:getPosition", function(_, cb)
     cb(GetVuiPosition())
 end)
 
-local hudTheme = GetResourceKvpString("hud_theme") or "neon"
--- Les trois modèles du HUD sont neon (Cristal), circles (Orbes) et minimal (Pulse) : l'ancien
--- thème vertical passe sur Orbes.
-if hudTheme == "circles-v" then
-    hudTheme = "circles"
-    SetResourceKvp("hud_theme", hudTheme)
-end
-
 RegisterNUICallback("nui:StatusHUD:getTheme", function(_, cb)
-    cb(hudTheme)
+    cb(resolveTheme())
+end)
+
+RegisterNUICallback("nui:StatusHUD:getOrient", function(_, cb)
+    cb(hudOrient)
+end)
+
+RegisterNUICallback("nui:StatusHUD:getSize", function(_, cb)
+    cb(hudSize)
 end)
 
 RegisterNetEvent("vfw:statusHUD:setTheme")
 AddEventHandler("vfw:statusHUD:setTheme", function(theme)
-    hudTheme = theme
-    SetResourceKvp("hud_theme", theme)
-    SendNUIMessage({
-        action = "nui:StatusHUD:theme",
-        data = theme
-    })
+    hudThemeBase = normalizeBaseTheme(theme)
+    hudTheme = resolveTheme()
+    SetResourceKvp("hud_theme", hudTheme)
+    pushStatusLook()
 end)
 
-local hudHPStyle = GetResourceKvpString("hud_hp_style") or "default"
+RegisterNetEvent("vfw:statusHUD:setOrient")
+AddEventHandler("vfw:statusHUD:setOrient", function(orient)
+    if not VALID_ORIENT[orient] then orient = "v" end
+    hudOrient = orient
+    SetResourceKvp("hud_status_orient", orient)
+    hudTheme = resolveTheme()
+    SetResourceKvp("hud_theme", hudTheme)
+    pushStatusLook()
+end)
+
+RegisterNetEvent("vfw:statusHUD:setSize")
+AddEventHandler("vfw:statusHUD:setSize", function(size)
+    if not VALID_SIZES[size] then size = "md" end
+    hudSize = size
+    SetResourceKvp("hud_status_size", size)
+    SendNUIMessage({
+        action = "nui:StatusHUD:size",
+        data = size
+    })
+end)
 
 RegisterNUICallback("nui:StatusHUD:getHPStyle", function(_, cb)
     cb(hudHPStyle)
@@ -198,7 +262,7 @@ end)
 
 RegisterNetEvent("vfw:statusHUD:setHPStyle")
 AddEventHandler("vfw:statusHUD:setHPStyle", function(style)
-    if style ~= "default" and style ~= "wide" then return end
+    if style ~= "default" and style ~= "wide" and style ~= "slim" then return end
     hudHPStyle = style
     SetResourceKvp("hud_hp_style", style)
     SendNUIMessage({

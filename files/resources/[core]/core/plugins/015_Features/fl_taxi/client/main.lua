@@ -1492,11 +1492,13 @@ RegisterNetEvent("taxi:driver:rideTaken", function(driverName, _requestId)
         CleanupPlayerRide()
     end
 
-    exports["lb-phone"]:SendNotification({
-        app = "taxi-app",
-        title = "Course prise",
-        content = "Course prise par " .. driverName,
-    })
+    pcall(function()
+        exports["lb-phone"]:SendNotification({
+            app = "taxi-app",
+            title = "Course prise",
+            content = "Course prise par " .. driverName,
+        })
+    end)
 end)
 
 -- Driver reached the pickup zone (arrived state, ride still active)

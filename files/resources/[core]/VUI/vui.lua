@@ -517,6 +517,11 @@ AddEventHandler("onClientResourceStart", function(resourceName)
             data = { maxItems = GetMaxItems() }
         })
 
+        SendNUIMessage({
+            action = "vui:setSkin",
+            data = { skin = GetSkin() }
+        })
+
         local off = GetMenuOffset()
         if off then
             SetMenuOffset(off.x, off.y, false, off.w)
@@ -1769,6 +1774,58 @@ function SetSoundEnabled(enabled)
     })
 end
 
+-- Skins VUI — s'appliquent à tous les menus
+local VUI_SKINS = {
+    classic = true,
+    flat = true,
+    glass = true,
+    square = true,
+    soft = true,
+    apple = true,
+    vision = true,
+    holo = true,
+    editorial = true,
+    neumorph = true,
+    swiss = true,
+    ink = true,
+    dual = true,
+    papier = true,
+}
+local VUI_SKIN_DEFAULT = "classic"
+
+---@param id any
+---@return string
+local function NormalizeSkin(id)
+    id = type(id) == "string" and string.lower(id) or ""
+    -- anciens skins retirés
+    if id == "neon" or id == "terminal" or id == "cards"
+        or id == "prism" or id == "stack" or id == "float3d" then
+        id = "classic"
+    end
+    if VUI_SKINS[id] then return id end
+    return VUI_SKIN_DEFAULT
+end
+
+---@return string
+function GetSkin()
+    return NormalizeSkin(GetResourceKvpString("vui_skin"))
+end
+
+---@param id string
+function SetSkin(id)
+    id = NormalizeSkin(id)
+    SetResourceKvp("vui_skin", id)
+    SendNUIMessage({
+        action = "vui:setSkin",
+        data = { skin = id }
+    })
+    TriggerEvent("vui:skinChanged", id)
+end
+
+RegisterNUICallback("vui:getSkin", function(_, cb)
+    cb({ skin = GetSkin() })
+end)
+
 --- Ouvre un menu en plaçant un "retour" personnalisé dans la pile de navigation :
 --- quand l'utilisateur fait retour arrière depuis ce menu (ou depuis ses sous-menus
 --- jusqu'à lui), `returnFn` est appelé à la place de l'ouverture du menu parent.
@@ -1862,6 +1919,8 @@ exports("SetPreviewOffset", SetPreviewOffset)
 exports("SetMenuOrientation", SetMenuOrientation)
 exports("GetMaxItems", GetMaxItems)
 exports("SetMaxItems", SetMaxItems)
+exports("GetSkin", GetSkin)
+exports("SetSkin", SetSkin)
 
 -- Mode dev des interfaces (core : /uidev <url> | off, /uireload) : la page des menus
 -- bascule sur le serveur Vite (rechargement à chaud) ou revient au build.

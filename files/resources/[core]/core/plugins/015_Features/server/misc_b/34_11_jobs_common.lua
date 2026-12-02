@@ -754,9 +754,20 @@ local function dropBraceletBlip(wearerSource)
     end
 end
 
+local function notifyBraceletMdt()
+    local players = GetPlayers()
+    for i = 1, #players do
+        local sid = tonumber(players[i])
+        local xWatcher = sid and VFW.GetPlayerFromId(sid) or nil
+        if xWatcher and MiscB.IsLawEnforcement(xWatcher) then
+            TriggerClientEvent("mdtApple:update", sid, { type = "bracelets" })
+        end
+    end
+end
+
 --- Pose (status = true) ou retire (false) le bracelet. L'état vit en mémoire pour le panneau de la police et dans les
 --- métadonnées du personnage, sous la forme `bracelet = { isBracelet, since, item }` que lit le client : il survit ainsi
---- à une reconnexion et à un redémarrage.
+--- à une reconnexion et à un redémarrage. La tablette MDT lit cette même table pour le suivi live.
 local function applyBracelet(xTarget, status, withItem)
     if status then
         local since = os.time()
@@ -769,6 +780,7 @@ local function applyBracelet(xTarget, status, withItem)
     end
 
     TriggerClientEvent("core:jobs:setBracelet", xTarget.source, status)
+    notifyBraceletMdt()
 end
 
 --- Vérifications communes à la pose et au retrait depuis le menu police. Renvoie xPlayer, xTarget, info (nil si la cible
@@ -950,15 +962,22 @@ MiscB.Cb("police:getBraceletPlayers", function(source)
     for identifier, data in pairs(bracelets) do
         local xTarget = VFW.GetPlayerFromIdentifier(identifier)
         if xTarget then
-            local coords = xTarget.getCoords()
-            out[#out + 1] = {
-                serverId = xTarget.source,
-                identifier = identifier,
-                name = MiscB.CharName(xTarget),
-                online = true,
-                x = coords.x, y = coords.y, z = coords.z,
-                since = data.since,
-            }
+            local ped = GetPlayerPed(xTarget.source)
+            local coords = (ped and ped ~= 0) and GetEntityCoords(ped) or (xTarget.getCoords and xTarget.getCoords()) or nil
+            if coords then
+                out[#out + 1] = {
+                    serverId = xTarget.source,
+                    identifier = identifier,
+                    name = MiscB.CharName(xTarget),
+                    online = true,
+                    x = coords.x + 0.0,
+                    y = coords.y + 0.0,
+                    z = coords.z + 0.0,
+                    heading = (ped and ped ~= 0) and GetEntityHeading(ped) or 0.0,
+                    since = data.since,
+                    zone = "Position live",
+                }
+            end
         else
             out[#out + 1] = {
                 identifier = identifier,
@@ -966,10 +985,58 @@ MiscB.Cb("police:getBraceletPlayers", function(source)
                 online = false,
                 x = 0.0, y = 0.0, z = 0.0,
                 since = data.since,
+                zone = "Hors ligne",
             }
         end
     end
+    table.sort(out, function(a, b)
+        if a.online ~= b.online then return a.online end
+        return tostring(a.name or "") < tostring(b.name or "")
+    end)
     return out
+end)
+
+--- Retrait uniquement depuis le MDT (la pose se fait via menu métier / radial).
+MiscB.Cb("police:mdt:setBracelet", function(source, data)
+    local xPlayer = VFW.GetPlayerFromId(source)
+    if not xPlayer or not MiscB.IsLawEnforcement(xPlayer) then
+        return { success = false, message = "Non autorisé." }
+    end
+    if type(data) ~= "table" then
+        return { success = false, message = "Données invalides." }
+    end
+    if not MiscB.Rate(source, "mdtBracelet", 800) then
+        return { success = false, message = "Trop rapide." }
+    end
+
+    local status = data.status == true or data.status == 1 or data.status == "true" or data.status == "1"
+    if status then
+        return { success = false, message = "Pose uniquement via le menu métier (Bracelet électronique)." }
+    end
+
+    local xTarget = nil
+    local sid = tonumber(data.serverId or data.targetId)
+    if sid then
+        xTarget = VFW.GetPlayerFromId(sid)
+    elseif type(data.identifier) == "string" and data.identifier ~= "" then
+        xTarget = VFW.GetPlayerFromIdentifier(data.identifier)
+    end
+    if not xTarget then
+        return { success = false, message = "Citoyen hors ligne ou introuvable." }
+    end
+
+    local Inv = VFW.Inventory
+    local info = braceletInfo(xTarget)
+    if not info then
+        return { success = false, message = "Aucun bracelet à retirer." }
+    end
+    if info.item and Inv and Inv.GivePlayerItem then
+        Inv.GivePlayerItem(xPlayer, BRACELET_ITEM, 1, nil, true)
+    end
+    applyBracelet(xTarget, false)
+    MiscB.Notify(source, "Bracelet retiré.", "VERT")
+    MiscB.Notify(xTarget.source, "Votre bracelet électronique a été retiré.", "VERT")
+    return { success = true }
 end)
 
 MiscB.Cb("police:braceletShock", function(source, data)

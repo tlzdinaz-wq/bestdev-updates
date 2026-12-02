@@ -1,0 +1,309 @@
+/* VUI skin: square — angles droits, look technique / HUD */
+html[data-vui-skin="square"] {
+  --vs-text: #f0f2f6;
+  --vs-muted: rgba(220, 226, 236, .68);
+  --vs-faint: rgba(220, 226, 236, .4);
+  --vs-line: rgba(255, 255, 255, .12);
+  --vs-line-2: rgba(255, 255, 255, .18);
+  --vs-panel: #0c0e14;
+  --vs-r: 0;
+}
+
+html[data-vui-skin="square"] .vui__menu {
+  animation: square-in .22s ease-out both;
+  gap: 0 !important;
+}
+
+html[data-vui-skin="square"] .vui__menu-wrapper {
+  gap: 0 !important;
+}
+
+@keyframes square-in {
+  0% { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+html[data-vui-skin="square"] .vui__menu__header,
+html[data-vui-skin="square"] .vui__menu__content,
+html[data-vui-skin="square"] .vui__menu__description,
+html[data-vui-skin="square"] .vui__menu__textbox-block {
+  background: var(--vs-panel);
+  border: 1px solid var(--vs-line-2);
+  border-radius: 0 !important;
+  box-shadow: none;
+}
+
+html[data-vui-skin="square"] .vui__menu__header {
+  border-bottom: none;
+}
+
+html[data-vui-skin="square"] .vui__menu__content {
+  border-top: none;
+}
+
+html[data-vui-skin="square"] .vui__menu__header:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  z-index: 3;
+  background: var(--vui-primary, #7263EE);
+  box-shadow: none;
+  border-radius: 0;
+}
+
+html[data-vui-skin="square"] .vui__menu__header:after {
+  left: .8em;
+  top: .7em;
+  font-size: .95em;
+  letter-spacing: .04em;
+}
+
+html[data-vui-skin="square"] .vui__menu__banner {
+  height: 6.5em;
+  filter: brightness(.8) contrast(1.1) saturate(.9);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+html[data-vui-skin="square"] .vui__menu__title {
+  margin-top: 0;
+  padding: .65em .9em;
+  background: #080a10;
+  border-top: 1px solid var(--vs-line);
+  font-size: .95em;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-shadow: none;
+  justify-content: space-between;
+}
+
+html[data-vui-skin="square"] .vui__menu__title:before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  margin-right: .65em;
+  border-radius: 0;
+  background: var(--vui-primary, #7263EE);
+  box-shadow: none;
+  flex-shrink: 0;
+}
+
+html[data-vui-skin="square"] .vui__menu__title:after {
+  margin-left: auto;
+  font-size: .7em;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #fff;
+  background: transparent;
+  border: 1px solid var(--vui-primary, #7263EE);
+  border-radius: 0;
+  padding: .3em .65em;
+  box-shadow: none;
+}
+
+html[data-vui-skin="square"] .vui__menu__body {
+  padding: 0;
+  gap: 0;
+}
+
+html[data-vui-skin="square"] .vui__menu__footer {
+  background: #080a10;
+  border-top: 1px solid var(--vs-line);
+  color: var(--vs-muted);
+  border-radius: 0;
+}
+
+html[data-vui-skin="square"] .vui__menu__description,
+html[data-vui-skin="square"] .vui__menu__textbox-block {
+  margin-top: 0;
+  border-top: none;
+  color: var(--vs-muted);
+  padding: .85em 1em .85em 1.15em;
+  border-left: 3px solid var(--vui-primary, #7263EE);
+}
+
+html[data-vui-skin="square"] .vui__menu__description:before,
+html[data-vui-skin="square"] .vui__menu__textbox-block:before {
+  display: none;
+}
+
+html[data-vui-skin="square"] .vui__imagebutton,
+html[data-vui-skin="square"] .vui__searchinput,
+html[data-vui-skin="square"] .vui__slider,
+html[data-vui-skin="square"] .vui__list,
+html[data-vui-skin="square"] .vui__checkbox,
+html[data-vui-skin="square"] .vui__button {
+  padding: .78em .9em;
+  border-radius: 0 !important;
+  color: var(--vs-muted);
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+  background: transparent;
+  box-shadow: none;
+  transform: none !important;
+}
+
+html[data-vui-skin="square"] .vui__imagebutton:before,
+html[data-vui-skin="square"] .vui__searchinput:before,
+html[data-vui-skin="square"] .vui__slider:before,
+html[data-vui-skin="square"] .vui__list:before,
+html[data-vui-skin="square"] .vui__checkbox:before,
+html[data-vui-skin="square"] .vui__button:before {
+  left: 0;
+  width: 3px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-vui-skin="square"] .vui__imagebutton:not(.disabled):not(.selected):hover,
+html[data-vui-skin="square"] .vui__searchinput:not(.disabled):not(.selected):hover,
+html[data-vui-skin="square"] .vui__slider:not(.disabled):not(.selected):hover,
+html[data-vui-skin="square"] .vui__list:not(.disabled):not(.selected):hover,
+html[data-vui-skin="square"] .vui__checkbox:not(.disabled):not(.selected):hover,
+html[data-vui-skin="square"] .vui__button:not(.disabled):not(.selected):hover {
+  background: rgba(255, 255, 255, .04);
+  transform: none !important;
+}
+
+html[data-vui-skin="square"] .vui__imagebutton.selected,
+html[data-vui-skin="square"] .vui__searchinput.selected,
+html[data-vui-skin="square"] .vui__slider.selected,
+html[data-vui-skin="square"] .vui__list.selected,
+html[data-vui-skin="square"] .vui__checkbox.selected,
+html[data-vui-skin="square"] .vui__button.selected {
+  color: #fff;
+  font-weight: 700;
+  background: rgba(var(--vui-primary-rgb, 114, 99, 238), .18);
+  border-color: transparent;
+  border-bottom-color: rgba(255, 255, 255, .06);
+  box-shadow: inset 3px 0 0 var(--vui-primary, #7263EE);
+  transform: none !important;
+  text-shadow: none;
+}
+
+html[data-vui-skin="square"] .vui__button__right-label:after {
+  content: ">";
+  width: auto;
+  height: auto;
+  border: none;
+  border-radius: 0;
+  background: none !important;
+  box-shadow: none;
+  opacity: .5;
+  font-family: Consolas, monospace;
+  font-size: .95em;
+}
+
+html[data-vui-skin="square"] .vui__button.selected .vui__button__right-label:after {
+  opacity: 1;
+  color: var(--vui-primary-light, #9B91F3);
+  background: none !important;
+  transform: none;
+}
+
+html[data-vui-skin="square"] .vui__icon {
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 0 !important;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid var(--vs-line);
+  box-shadow: none;
+}
+
+html[data-vui-skin="square"] .vui__icon.selected {
+  background: var(--vui-primary, #7263EE);
+  border-color: var(--vui-primary, #7263EE);
+  color: #fff;
+  box-shadow: none;
+}
+
+html[data-vui-skin="square"] .vui__checkbox__indicator {
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 0 !important;
+  border: 1px solid var(--vs-line-2);
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-vui-skin="square"] .vui__checkbox__indicator:after {
+  display: none;
+}
+
+html[data-vui-skin="square"] .vui__checkbox__indicator .vui__checkbox__check {
+  display: block;
+}
+
+html[data-vui-skin="square"] .vui__checkbox.checked .vui__checkbox__indicator {
+  background: var(--vui-primary, #7263EE);
+  border-color: var(--vui-primary, #7263EE);
+  box-shadow: none;
+}
+
+html[data-vui-skin="square"] .vui__list__value-container .arrow,
+html[data-vui-skin="square"] .vui__list__value-container .value,
+html[data-vui-skin="square"] .vui__slider__value-container .value {
+  border-radius: 0 !important;
+  box-shadow: none;
+  background: #080a10;
+  border: 1px solid var(--vs-line-2);
+}
+
+html[data-vui-skin="square"] .vui__slider__value-container .vui__slider__bar {
+  height: 4px;
+  border-radius: 0;
+  background: #1a1d28;
+  border: none;
+  box-shadow: none;
+}
+
+html[data-vui-skin="square"] .vui__slider__value-container .vui__slider__fill {
+  border-radius: 0;
+  background: var(--vui-primary, #7263EE);
+  box-shadow: none;
+}
+
+html[data-vui-skin="square"] .vui__separator {
+  margin: 0;
+  padding: .55em .9em .35em;
+  gap: .5em;
+  color: var(--vs-faint);
+  font-size: .68em;
+  letter-spacing: .18em;
+  background: #080a10;
+  border-bottom: 1px solid var(--vs-line);
+  text-shadow: none;
+}
+
+html[data-vui-skin="square"] .vui__separator:before {
+  display: none;
+}
+
+html[data-vui-skin="square"] .vui__separator:after {
+  background: var(--vs-line);
+  height: 1px;
+}
+
+html[data-vui-skin="square"] .vui__menu__help > span,
+html[data-vui-skin="square"] .vui__menu__help > span > p {
+  border-radius: 0 !important;
+}
+
+html[data-vui-skin="square"] .vui__menu__reportPreview,
+html[data-vui-skin="square"] .vui__menu__banPreview,
+html[data-vui-skin="square"] .vui__menu__warnPreview,
+html[data-vui-skin="square"] .vui__menu__playerPreview,
+html[data-vui-skin="square"] .vui__menu__permissionPreview,
+html[data-vui-skin="square"] .vui__menu__sanctionPreview,
+html[data-vui-skin="square"] .vui__menu__casePreview,
+html[data-vui-skin="square"] .vui__menu__vipPreview,
+html[data-vui-skin="square"] .vui__colorPicker {
+  background: var(--vs-panel);
+  border: 1px solid var(--vs-line-2);
+  border-radius: 0 !important;
+  box-shadow: none;
+}

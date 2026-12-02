@@ -200,6 +200,12 @@ function StaffMenu.BuildEarThquakeMenuMenu()
 
     StaffMenu.earthquakeMenu.Button(":ban: ARRÊTER LE SÉISME", nil, nil, "chevron", false, function()
         TriggerServerEvent("vfw:staff:stopEarthquakeManual")
+        -- Stop local immédiat au cas où le sync GlobalState tarde
+        if StopEarthquake then StopEarthquake() end
+        VFW.ShowNotification({
+            type = 'STAFF', variant = 'INFO', subtitle = 'Séisme',
+            message = "Arrêt du séisme demandé."
+        })
     end)
 end
 

@@ -468,10 +468,31 @@ function InterimServer.SetInterimJob(xPlayer, jobId)
     xPlayer.setMeta("interimJob", jobId or "")
 end
 
---- Le métier d'intérim est indépendant du métier du joueur : on peut être policier ou LifeInvader et livrer des pizzas.
+--- Intérim et métier principal sont exclusifs (pas de double métier).
 function InterimServer.HasJob(xPlayer, jobId)
     if not xPlayer then return false end
     return InterimServer.GetInterimJob(xPlayer) == jobId
+end
+
+function InterimServer.HasRealJob(xPlayer)
+    if not xPlayer or not xPlayer.job then return false end
+    local name = xPlayer.job.name
+    return type(name) == "string" and name ~= "" and name ~= "unemployed"
+end
+
+--- Quitte entièrement l'intérim (métadonnée, service, spots, véhicules, DB).
+function InterimServer.ClearInterimJob(source, xPlayer)
+    if not xPlayer then return false end
+    local jobId = InterimServer.GetInterimJob(xPlayer)
+    if not jobId then return false end
+
+    InterimServer.StopService(source, jobId)
+    InterimServer.ReleaseAll(source)
+    InterimServer.SetInterimJob(xPlayer, "")
+    pcall(function()
+        MySQL.query.await("DELETE FROM interim_player_state WHERE `identifier` = ?", { xPlayer.identifier })
+    end)
+    return true
 end
 
 function InterimServer.Vehicle(source)

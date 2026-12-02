@@ -1,56 +1,101 @@
--- HUD job / gang / liquide / banque. Affiché par défaut, masqué depuis le F5.
+-- HUD job / gang / liquide / banque — style 100% personnalisable (Panel HUD).
 
 local hideEco = GetResourceKvpString("hide_player_eco") == "1"
 local pushEco
 
-local ECO_STYLES = {
-    { id = "classic", label = "Classique" },
-    { id = "glass", label = "Verre" },
-    { id = "neon", label = "Néon" },
-    { id = "ribbon", label = "Ruban" },
-    { id = "orbs", label = "Orbes" },
-    { id = "line", label = "Ligne" },
-    { id = "columns", label = "Colonnes" },
-    { id = "tickets", label = "Tickets" },
-    { id = "hex", label = "Hexagones" },
-    { id = "stack", label = "Pile" },
-    { id = "chips", label = "Jetons" },
-    { id = "receipt", label = "Reçu" },
+local DEFAULT_ECO_STYLE = {
+    preset = "badges",
+    size = "md",
+    bg = "#101218",
+    bgAlpha = 0,
+    border = "#ffffff",
+    borderAlpha = 0,
+    borderWidth = 0,
+    radius = 999,
+    text = "#ffffff",
+    label = "#ffffff",
+    labelAlpha = 58,
+    cash = "#7de8a8",
+    bank = "#9ec4ff",
+    padY = 0,
+    padX = 0,
+    gap = 6,
+    fontSize = 14,
+    layout = "row",
+    showJob = true,
+    showGang = true,
+    showCash = true,
+    showBank = true,
+    shadow = 0,
+    dividers = false,
+    segBg = "",
+    segBgAlpha = 70,
+    segBorder = "",
+    segBorderAlpha = 14,
+    segRadius = 0,
 }
 
-function EcoHudStyleList()
-    local labels = {}
-    for i = 1, #ECO_STYLES do
-        labels[i] = ECO_STYLES[i].label
+local function copyDefaults()
+    local out = {}
+    for k, v in pairs(DEFAULT_ECO_STYLE) do
+        out[k] = v
     end
-    return labels
+    return out
 end
 
-function EcoHudStyleAt(index)
-    local entry = ECO_STYLES[tonumber(index) or 0]
-    return entry and entry.id or "classic"
+local function readEcoStyle()
+    local raw = GetResourceKvpString("player_eco_custom_v1")
+    local style = copyDefaults()
+    if type(raw) == "string" and raw ~= "" then
+        local ok, decoded = pcall(json.decode, raw)
+        if ok and type(decoded) == "table" then
+            for k, v in pairs(decoded) do
+                if style[k] ~= nil and v ~= nil then
+                    style[k] = v
+                end
+            end
+        end
+    end
+    return style
+end
+
+local ecoStyle = readEcoStyle()
+
+function GetEcoHudCustom()
+    return ecoStyle
+end
+
+function ApplyEcoHudCustom(style)
+    if type(style) ~= "table" then return end
+    for k, _ in pairs(DEFAULT_ECO_STYLE) do
+        if style[k] ~= nil then
+            ecoStyle[k] = style[k]
+        end
+    end
+    -- Champs optionnels des presets (pilules / cartes)
+    for _, key in ipairs({ "preset", "size", "segBg", "segBgAlpha", "segBorder", "segBorderAlpha", "segRadius" }) do
+        if style[key] ~= nil then
+            ecoStyle[key] = style[key]
+        end
+    end
+    SetResourceKvp("player_eco_custom_v1", json.encode(ecoStyle))
+    pushEco()
+end
+
+-- Compat anciens menus (plus utilisés par le Panel HUD)
+function EcoHudStyleList()
+    return { "Personnalisé" }
+end
+
+function EcoHudStyleAt(_)
+    return "custom"
 end
 
 function EcoHudStyleId()
-    local style = GetResourceKvpString("player_eco_style") or "classic"
-    for i = 1, #ECO_STYLES do
-        if ECO_STYLES[i].id == style then
-            return style, i
-        end
-    end
-    return "classic", 1
+    return "custom", 1
 end
 
-function ApplyEcoHudStyle(style)
-    local found = false
-    for i = 1, #ECO_STYLES do
-        if ECO_STYLES[i].id == style then
-            found = true
-            break
-        end
-    end
-    if not found then style = "classic" end
-    SetResourceKvp("player_eco_style", style)
+function ApplyEcoHudStyle(_)
     pushEco()
 end
 
@@ -125,7 +170,8 @@ function pushEco()
             gang = gangLabel(),
             cash = moneyText(cashAmount()),
             bank = moneyText(bankAmount()),
-            style = select(1, EcoHudStyleId()),
+            style = "custom",
+            custom = ecoStyle,
         }
     })
 end

@@ -1,0 +1,80 @@
+/* Position libre des menus — toujours actif, indépendant du skin */
+html.vui-free .vui__main{padding:0!important}
+html.vui-free .vui__menu-wrapper{
+  position:fixed!important;
+  left:var(--vui-left, 2%)!important;
+  top:var(--vui-top, 2.2%)!important;
+  right:auto!important;
+  margin:0!important;
+  z-index:20
+}
+html.vui-free .vui__menu{animation:none!important;transform:none!important}
+html.vui-free .vui__menu__playerPreview,
+html.vui-free .vui__menu__reportPreview,
+html.vui-free .vui__menu__banPreview,
+html.vui-free .vui__menu__warnPreview,
+html.vui-free .vui__menu__permissionPreview,
+html.vui-free .vui__menu__sanctionPreview,
+html.vui-free .vui__menu__casePreview,
+html.vui-free .vui__menu__vipPreview,
+html.vui-free .vui__colorPicker,
+html.vui-free .vui__roleColorPicker{
+  position:fixed!important;
+  left:calc(var(--vui-left, 2%) + clamp(24em, 26vw, 32em) + 1.2em)!important;
+  top:var(--vui-top, 2.2%)!important;
+  right:auto!important;
+  max-height:calc(100vh - var(--vui-top, 2.2%) - 2em);
+  overflow:auto;
+  z-index:21
+}
+html.vui-free.vui-free-right .vui__menu__playerPreview,
+html.vui-free.vui-free-right .vui__menu__reportPreview,
+html.vui-free.vui-free-right .vui__menu__banPreview,
+html.vui-free.vui-free-right .vui__menu__warnPreview,
+html.vui-free.vui-free-right .vui__menu__permissionPreview,
+html.vui-free.vui-free-right .vui__menu__sanctionPreview,
+html.vui-free.vui-free-right .vui__menu__casePreview,
+html.vui-free.vui-free-right .vui__menu__vipPreview,
+html.vui-free.vui-free-right .vui__colorPicker,
+html.vui-free.vui-free-right .vui__roleColorPicker{
+  left:auto!important;
+  right:calc(100% - var(--vui-left, 2%) + 1.2em)!important
+}
+html.vui-preview-free .vui__menu__playerPreview{
+  position:fixed!important;
+  left:var(--vui-preview-left, 29.5%)!important;
+  top:var(--vui-preview-top, 2.2%)!important;
+  right:auto!important;
+  max-height:calc(100vh - var(--vui-preview-top, 2.2%) - 2em);
+  overflow:auto;
+  z-index:21
+}
+
+/* Palette couleur : taille stable, sans élargir le menu */
+.vui__colorPicker,
+.vui__roleColorPicker{
+  width:clamp(22em, 24vw, 28em)!important;
+  min-width:20em!important;
+  max-width:28em!important;
+  flex:0 0 auto!important;
+  flex-shrink:0!important;
+  align-self:flex-start!important;
+  box-sizing:border-box!important
+}
+.vui__colorPicker__section{
+  flex-shrink:0!important
+}
+.vui__colorPicker__gradient-wrapper{
+  width:100%!important;
+  min-height:16em!important;
+  max-height:none!important;
+  aspect-ratio:1!important;
+  flex-shrink:0!important
+}
+.vui__colorPicker__gradient{
+  width:100%!important;
+  height:100%!important
+}
+.vui__colorPicker__hue-wrapper{
+  flex-shrink:0!important
+}

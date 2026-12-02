@@ -1,15 +1,18 @@
 local isDrawerOpen = false
--- Garde séparée pendant l'aller-retour serveur : la carte ne peut s'ouvrir qu'une fois les
--- zones connues (le bundle les attend dans le message d'ouverture, il n'a pas de rafraîchissement),
--- et sans ce drapeau un second clic lançait une deuxième requête.
-local isOpening = false
+local openGen = 0
 
 local function FetchZones()
     return TriggerServerCallback("zombie:getZones") or {}
 end
 
+local function ReleaseFocus()
+    SetNuiFocus(false, false)
+    SetNuiFocusKeepInput(false)
+    VFW.Nui.Focus(false)
+end
+
 local function OpenZombieZoneDrawer()
-    if isDrawerOpen or isOpening then return end
+    if isDrawerOpen then return end
 
     local pg = VFW.PlayerGlobalData
     if not pg or not pg.permissions then return end
@@ -18,50 +21,55 @@ local function OpenZombieZoneDrawer()
         return
     end
 
-    -- La carte s'ouvre tout de suite avec les zones déjà reçues. Attendre le callback
-    -- bloquait l'affichage (jusqu'au délai du callback) et le menu staff reprenait
-    -- le focus : la tablette était visible, mais plus rien n'était cliquable.
-    local coords = GetEntityCoords(PlayerPedId())
-    local zones = (VFW.GetZombieZones and VFW.GetZombieZones()) or {}
-    isDrawerOpen = true
+    -- Sécurité : si le hub Gestion est encore là, il reprendrait le focus.
+    if StaffMenu and StaffMenu.IsGestionHubOpen and StaffMenu.IsGestionHubOpen() then
+        StaffMenu.CloseGestionHub()
+    end
+    pcall(function() exports['VUI']:CloseAll() end)
 
+    isDrawerOpen = true
+    openGen = openGen + 1
+    local gen = openGen
+
+    local coords = GetEntityCoords(PlayerPedId())
     SendNUIMessage({
         action = "nui:zombieZoneDrawer:open",
         data = {
-            zones = zones,
+            zones = {},
             playerCoords = { x = coords.x, y = coords.y },
         }
     })
     VFW.Nui.Focus(true)
 
-    SetTimeout(600, function()
-        if isDrawerOpen then VFW.Nui.Focus(true) end
-    end)
-
-    if #zones > 0 then return end
-
-    isOpening = true
     CreateThread(function()
-        local fresh = FetchZones()
-        isOpening = false
-        if not isDrawerOpen then return end
-        local now = GetEntityCoords(PlayerPedId())
+        local zones = FetchZones()
+        -- Fermé pendant le fetch : ne PAS renvoyer "open" (sinon UI visible sans souris).
+        if not isDrawerOpen or gen ~= openGen then return end
+        local pos = GetEntityCoords(PlayerPedId())
         SendNUIMessage({
             action = "nui:zombieZoneDrawer:open",
             data = {
-                zones = fresh,
-                playerCoords = { x = now.x, y = now.y },
+                zones = zones,
+                playerCoords = { x = pos.x, y = pos.y },
             }
         })
-        VFW.Nui.Focus(true)
+        if isDrawerOpen and gen == openGen then
+            VFW.Nui.Focus(true)
+        end
     end)
 end
 
 local function CloseZombieZoneDrawer()
-    if not isDrawerOpen then return end
+    if not isDrawerOpen then
+        -- Même si le flag est faux, forcer la disparition UI + focus (état cassé).
+        SendNUIMessage({ action = "nui:zombieZoneDrawer:close" })
+        ReleaseFocus()
+        return
+    end
     isDrawerOpen = false
+    openGen = openGen + 1
     SendNUIMessage({ action = "nui:zombieZoneDrawer:close" })
-    VFW.Nui.Focus(false)
+    ReleaseFocus()
 end
 
 RegisterNUICallback("zombieZoneDrawer:close", function(_, cb)
@@ -96,6 +104,26 @@ RegisterNUICallback("zombieZoneDrawer:create", function(data, cb)
     end
 end)
 
+-- ESC / pause : si la tablette est ouverte, on la ferme proprement (évite camera libre + UI fantôme).
+CreateThread(function()
+    while true do
+        if isDrawerOpen then
+            DisableControlAction(0, 200, true) -- pause map
+            DisableControlAction(0, 199, true)
+            if IsDisabledControlJustReleased(0, 200) or IsDisabledControlJustReleased(0, 322) then
+                CloseZombieZoneDrawer()
+            end
+            Wait(0)
+        else
+            Wait(400)
+        end
+    end
+end)
+
 exports("OpenZombieZoneDrawer", function()
     OpenZombieZoneDrawer()
+end)
+
+exports("CloseZombieZoneDrawer", function()
+    CloseZombieZoneDrawer()
 end)

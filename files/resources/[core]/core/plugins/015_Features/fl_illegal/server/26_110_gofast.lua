@@ -130,6 +130,9 @@ local function EndMission(source, status, reason)
     if status ~= "completed" and mission.vehicle and DoesEntityExist(mission.vehicle) then
         DeleteEntity(mission.vehicle)
     end
+
+    -- MDT / police : stoppe le tracking GPS Go Fast
+    TriggerEvent("core:gofast:missionEnded", source, status, reason)
 end
 
 IL.OnReady(function()

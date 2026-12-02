@@ -29,6 +29,10 @@ files {
     -- Centre d'emploi (intérim)
     "interface/interimcenter/index.html",
     "interface/interimcenter/**/*",
+    -- MDT Police (UI Apple dédiée)
+    "interface/mdt-apple/index.html",
+    "interface/mdt-apple/**/*",
+    "interface/hud-panel/**/*",
     -- Menu de garage
     "interface/garage/index.html",
     "interface/garage/**/*",
@@ -131,5 +135,7 @@ dependencies {
     '/native:0x6AE51D4B',
     '/native:0xA61C8FC6',
     '/assetpacks',
+    'oxmysql',
+    'ox_lib',
     'VUI'
 }

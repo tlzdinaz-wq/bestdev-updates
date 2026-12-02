@@ -8,32 +8,52 @@ local isPanelMinimized = false
 local tabletProp = nil
 local tabletAnimActive = false
 
-local TABLET_DICT = "amb@world_human_seat_wall_tablet@female@base"
-local TABLET_ANIM = "base"
+local TABLET_DICT = "amb@code_human_in_bus_passenger_idles@female@tablet@idle_a"
+local TABLET_ANIM = "idle_a"
 local TABLET_PROP = "prop_cs_tablet"
+local TABLET_HASH = joaat(TABLET_PROP)
 
 local function StartTabletAnim()
     local ped = PlayerPedId()
 
     RequestAnimDict(TABLET_DICT)
-    while not HasAnimDictLoaded(TABLET_DICT) do Wait(10) end
+    local timeout = GetGameTimer() + 5000
+    while not HasAnimDictLoaded(TABLET_DICT) and GetGameTimer() < timeout do Wait(10) end
 
-    RequestModel(TABLET_PROP)
-    while not HasModelLoaded(TABLET_PROP) do Wait(10) end
+    RequestModel(TABLET_HASH)
+    timeout = GetGameTimer() + 5000
+    while not HasModelLoaded(TABLET_HASH) and GetGameTimer() < timeout do Wait(10) end
 
     if tabletProp and DoesEntityExist(tabletProp) then
         DeleteEntity(tabletProp)
         tabletProp = nil
     end
 
-    tabletProp = CreateObject(GetHashKey(TABLET_PROP), 0.0, 0.0, 0.0, false, true, false)
-    AttachEntityToEntity(tabletProp, ped, GetPedBoneIndex(ped, 28422),
-        -0.01, 0.0, 0.0,
-        0.0, 0.0, 0.0,
+    if not HasModelLoaded(TABLET_HASH) then
+        tabletAnimActive = false
+        return
+    end
+
+    local coords = GetEntityCoords(ped)
+    tabletProp = CreateObject(TABLET_HASH, coords.x, coords.y, coords.z + 0.2, false, false, false)
+    if not tabletProp or tabletProp == 0 then
+        SetModelAsNoLongerNeeded(TABLET_HASH)
+        return
+    end
+
+    SetEntityCollision(tabletProp, false, false)
+    SetEntityCompletelyDisableCollision(tabletProp, false, false)
+    SetEntityAsMissionEntity(tabletProp, true, true)
+    -- Offsets issus de l'emote "tablet2" (sinon la tablette est invisible / de profil)
+    AttachEntityToEntity(
+        tabletProp, ped, GetPedBoneIndex(ped, 28422),
+        -0.05, 0.0, 0.0,
+        0.0, -90.0, 0.0,
         true, true, false, true, 1, true
     )
+    SetModelAsNoLongerNeeded(TABLET_HASH)
 
-    TaskPlayAnim(ped, TABLET_DICT, TABLET_ANIM, 8.0, -8.0, -1, 49, 0, false, false, false)
+    TaskPlayAnim(ped, TABLET_DICT, TABLET_ANIM, 3.0, 3.0, -1, 49, 0, false, false, false)
     tabletAnimActive = true
 end
 
@@ -53,10 +73,64 @@ AddEventHandler("onResourceStop", function(resource)
     StopTabletAnim()
 end)
 
---- Open Police Panel (MDT)
+local function hasMdtItem()
+    if not VFW.PlayerData or not VFW.PlayerData.inventory then
+        return false
+    end
+    for i = 1, #VFW.PlayerData.inventory do
+        local entry = VFW.PlayerData.inventory[i]
+        if entry and entry.name == "mdt" and (tonumber(entry.count) or 0) > 0 then
+            return true
+        end
+    end
+    return false
+end
+
+local function notifyMdt(content)
+    local jobName = (VFW.PlayerData and VFW.PlayerData.job and VFW.PlayerData.job.name) or "sasp"
+    VFW.ShowNotification({
+        type = "JOB",
+        title = jobName,
+        subtitle = "MDT",
+        image = VFW.CDN.Get("entreprise/" .. jobName .. ".png"),
+        content = content,
+    })
+end
+
+--- Gate: law enforcement + on duty + MDT item in inventory.
+function CanOpenPoliceMdt(silent)
+    if not VFW.PlayerData or not VFW.PlayerData.job then
+        return false
+    end
+    if not IsLawEnforcementJob(VFW.PlayerData.job.name) then
+        if not silent then notifyMdt("Accès réservé aux forces de l'ordre") end
+        return false
+    end
+    if not VFW.PlayerData.job.onDuty then
+        if not silent then notifyMdt("Vous devez être en service") end
+        return false
+    end
+    if not hasMdtItem() then
+        if not silent then notifyMdt("Vous devez avoir un MDT sur vous") end
+        return false
+    end
+    return true
+end
+
+--- Open Police Panel (MDT) — Apple UI
 VFW.Nui.policePanel = function(visible)
     if visible then
-        local playerPermissions = TriggerServerCallback("police:getPlayerPermissions")
+        if not isPanelOpen and not CanOpenPoliceMdt(false) then
+            return
+        end
+
+        -- L'inventaire est au-dessus (z-index max) : le fermer sinon le MDT est invisible
+        if VFW.CloseInventory then
+            pcall(VFW.CloseInventory)
+            Wait(50)
+        end
+
+        local playerPermissions = TriggerServerCallback("police:getPlayerPermissions") or {}
 
         if not VFW.PlayerData or not VFW.PlayerData.job then return end
 
@@ -64,59 +138,84 @@ VFW.Nui.policePanel = function(visible)
         local playerGrade = VFW.PlayerData.job.grade_label or VFW.PlayerData.job.grade
 
         local isBoss = VFW.PlayerData.job.grade_is_boss or (tonumber(VFW.PlayerData.job.grade) or 0) >= 98
+        local canManagePatrols = playerPermissions.manage_patrols == true
+        local playerGradeLevel = tonumber(VFW.PlayerData.job.grade) or 0
 
         local mugshot = TriggerServerCallback("vfw:server:getMugshot")
         if not mugshot or mugshot == "" then
             mugshot = VFW.PlayerData.mugshot or ""
         end
 
-        SendNUIMessage({
-            action = "nui:PolicePanel:data",
-            data = {
-                job = VFW.PlayerData.job.name,
-                jobLabel = VFW.PlayerData.job.label or VFW.PlayerData.job.name,
-                playerGrade = playerGrade,
-                playerName = playerName,
-                playerMugshot = mugshot,
-                permissions = playerPermissions or {},
-                isBoss = isBoss,
-                logo = POLICE_IMG:format(VFW.PlayerData.job.name),
-            }
-        })
-    end
+        local payload = {
+            job = VFW.PlayerData.job.name,
+            jobLabel = VFW.PlayerData.job.label or VFW.PlayerData.job.name,
+            playerGrade = playerGrade,
+            playerGradeLevel = playerGradeLevel,
+            playerName = playerName,
+            playerMugshot = mugshot,
+            permissions = playerPermissions,
+            isBoss = isBoss,
+            canManagePatrols = canManagePatrols,
+            logo = POLICE_IMG:format(VFW.PlayerData.job.name),
+        }
 
-    SendNUIMessage({
-        action = "nui:PolicePanel:visible",
-        data = visible
-    })
+        -- Nouvelle tablette Apple uniquement (ancienne PolicePanel désactivée)
+        SendNUIMessage({ action = "nui:PolicePanel:visible", data = false })
+        SendNUIMessage({ action = "mdtApple:data", data = payload })
+        SendNUIMessage({ action = "mdtApple:open", data = payload })
+        -- Re-send après focus NUI (CEF rate parfois le 1er message)
+        CreateThread(function()
+            Wait(150)
+            if isPanelOpen then
+                SendNUIMessage({ action = "mdtApple:open", data = payload })
+            end
+        end)
+    else
+        SendNUIMessage({ action = "mdtApple:close" })
+        SendNUIMessage({ action = "nui:PolicePanel:visible", data = false })
+    end
 
     VFW.Nui.Focus(visible)
     isPanelOpen = visible
+    if VFW.DisableEscapeMenu then
+        VFW.DisableEscapeMenu(visible)
+    end
 
     -- Immediate prop/anim cleanup on close
     if not visible then
         isPanelMinimized = false
         StopTabletAnim()
+        if VFW.DisableEscapeMenu then
+            VFW.DisableEscapeMenu(false)
+        end
     end
 
     if visible then
-        -- Boucle de desactivation des controles + minimize/restore (Espace)
+        -- Boucle : contrôles NUI + restore tablette cachée (G)
         CreateThread(function()
             while isPanelOpen do
                 if isPanelMinimized then
                     Wait(0)
-                    if IsControlJustPressed(0, 22) then -- Space
+                    if VFW.ShowHelpNotification then
+                        VFW.ShowHelpNotification("~INPUT_DETONATE~ Réafficher la tablette")
+                    end
+                    if IsControlJustPressed(0, 47) then -- G
                         isPanelMinimized = false
                         VFW.Nui.Focus(true)
                         StartTabletAnim()
-                        SendNUIMessage({
-                            action = "nui:PolicePanel:restore",
-                            data = {}
-                        })
+                        SendNUIMessage({ action = "mdtApple:restore", data = {} })
+                        SendNUIMessage({ action = "nui:PolicePanel:visible", data = false })
                     end
                 else
                     Wait(0)
                     DisableControlAction(0, 245, true) -- T (chat)
+                    DisableControlAction(0, 200, true) -- ESC pause
+                    DisableControlAction(0, 322, true) -- ESC
+                    if IsDisabledControlJustPressed(0, 200) or IsDisabledControlJustPressed(0, 322) then
+                        VFW.Nui.policePanel(false)
+                        isPanelOpen = false
+                        isPanelMinimized = false
+                    end
                 end
             end
         end)
@@ -142,19 +241,34 @@ VFW.Nui.policePanel = function(visible)
 end
 
 function OpenPolicePanel()
-    if not VFW.PlayerData.job.onDuty then
-        VFW.ShowNotification({ type = "JOB", title = VFW.PlayerData.job.name or "sasp", subtitle = "Accès", image = VFW.CDN.Get("entreprise/" .. (VFW.PlayerData.job.name or "sasp") .. ".png"), content = "Vous devez être en service" })
+    if not CanOpenPoliceMdt(false) then
         return
     end
-
-    if not IsLawEnforcementJob(VFW.PlayerData.job.name) then
-        return
-    end
-
     VFW.Nui.policePanel(true)
 end
 
+RegisterNetEvent("police:useMdt", function()
+    OpenPolicePanel()
+end)
+
+RegisterCommand("mdt", function()
+    if isPanelOpen then
+        VFW.Nui.policePanel(false)
+        isPanelOpen = false
+        isPanelMinimized = false
+        return
+    end
+    OpenPolicePanel()
+end, false)
+
 RegisterNuiCallback("nui:closePolicePanel", function(_, cb)
+    VFW.Nui.policePanel(false)
+    isPanelOpen = false
+    isPanelMinimized = false
+    cb("ok")
+end)
+
+RegisterNuiCallback("mdtApple:close", function(_, cb)
     VFW.Nui.policePanel(false)
     isPanelOpen = false
     isPanelMinimized = false
@@ -167,10 +281,18 @@ RegisterNuiCallback("nui:PolicePanel:minimize", function(_, cb)
         isPanelMinimized = true
         VFW.Nui.Focus(false)
         StopTabletAnim()
-        SendNUIMessage({
-            action = "nui:PolicePanel:minimized",
-            data = {}
-        })
+        SendNUIMessage({ action = "mdtApple:minimized", data = {} })
+        SendNUIMessage({ action = "nui:PolicePanel:visible", data = false })
+    end
+    cb("ok")
+end)
+
+RegisterNuiCallback("mdtApple:minimize", function(_, cb)
+    if isPanelOpen and not isPanelMinimized then
+        isPanelMinimized = true
+        VFW.Nui.Focus(false)
+        StopTabletAnim()
+        SendNUIMessage({ action = "mdtApple:minimized", data = {} })
     end
     cb("ok")
 end)
@@ -350,6 +472,22 @@ RegisterNuiCallback("police:toggleBraceletBlips", function(data, cb)
     cb({ active = braceletBlipsActive })
 end)
 
+RegisterNuiCallback("police:ensureBraceletBlips", function(data, cb)
+    data = ensureDecoded(data) or {}
+    local want = data.active ~= false
+    if want and not braceletBlipsActive then
+        braceletBlipsActive = true
+        TriggerServerEvent("core:jobs:activeBlips", true)
+    end
+    cb({ active = braceletBlipsActive })
+end)
+
+RegisterNuiCallback("police:mdt:setBracelet", function(data, cb)
+    data = ensureDecoded(data) or {}
+    local ok, response = pcall(TriggerServerCallback, "police:mdt:setBracelet", data)
+    cb((ok and response) or { success = false, message = "Erreur serveur." })
+end)
+
 RegisterNuiCallback("police:braceletShock", function(data, cb)
     local ok, err = pcall(function()
         data = ensureDecoded(data)
@@ -396,6 +534,24 @@ RegisterNuiCallback("police:getCitizenCriminalRecords", function(data, cb)
     if not ok then cb({}) end
 end)
 
+RegisterNuiCallback("police:getCasier", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:getCasier", data)
+        cb(response or { success = false, records = {}, summary = {} })
+    end)
+    if not ok then cb({ success = false, records = {}, summary = {} }) end
+end)
+
+RegisterNuiCallback("police:setCasierStatus", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:setCasierStatus", data)
+        cb(response or { success = false })
+    end)
+    if not ok then cb({ success = false }) end
+end)
+
 RegisterNuiCallback("police:getCitizenComplaints", function(data, cb)
     local ok, err = pcall(function()
         data = ensureDecoded(data)
@@ -428,6 +584,42 @@ RegisterNuiCallback("police:createArrestReport", function(data, cb)
     local ok, err = pcall(function()
         data = ensureDecoded(data)
         local response = TriggerServerCallback("police:createArrestReport", data)
+        cb(response or { success = false })
+    end)
+    if not ok then cb({ success = false }) end
+end)
+
+RegisterNuiCallback("police:getArrest", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:getArrest", data)
+        cb(response or { success = false, records = {}, summary = {} })
+    end)
+    if not ok then cb({ success = false, records = {}, summary = {} }) end
+end)
+
+RegisterNuiCallback("police:setArrestStatus", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:setArrestStatus", data)
+        cb(response or { success = false })
+    end)
+    if not ok then cb({ success = false }) end
+end)
+
+RegisterNuiCallback("police:getComplaint", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:getComplaint", data)
+        cb(response or { success = false, records = {}, summary = {} })
+    end)
+    if not ok then cb({ success = false, records = {}, summary = {} }) end
+end)
+
+RegisterNuiCallback("police:setComplaintStatus", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:setComplaintStatus", data)
         cb(response or { success = false })
     end)
     if not ok then cb({ success = false }) end
@@ -469,6 +661,78 @@ RegisterNuiCallback("police:createDeposition", function(data, cb)
     if not ok then cb({ success = false }) end
 end)
 
+RegisterNuiCallback("police:getDeposition", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:getDeposition", data)
+        cb(response or { success = false, records = {}, summary = {} })
+    end)
+    if not ok then cb({ success = false, records = {}, summary = {} }) end
+end)
+
+RegisterNuiCallback("police:setDepositionStatus", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:setDepositionStatus", data)
+        cb(response or { success = false })
+    end)
+    if not ok then cb({ success = false }) end
+end)
+
+RegisterNuiCallback("police:getWarrantBoard", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:getWarrantBoard", data)
+        cb(response or { success = false, warrants = {}, summary = {} })
+    end)
+    if not ok then cb({ success = false, warrants = {}, summary = {} }) end
+end)
+
+RegisterNuiCallback("police:editWarrant", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:editWarrant", data)
+        cb(response or { success = false })
+    end)
+    if not ok then cb({ success = false }) end
+end)
+
+RegisterNuiCallback("police:getCodePenal", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:getCodePenal", data)
+        cb(response or { success = false, items = {}, categories = {}, canEdit = false })
+    end)
+    if not ok then cb({ success = false, items = {}, categories = {}, canEdit = false }) end
+end)
+
+RegisterNuiCallback("police:addCodePenal", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:addCodePenal", data)
+        cb(response or { success = false })
+    end)
+    if not ok then cb({ success = false }) end
+end)
+
+RegisterNuiCallback("police:updateCodePenal", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:updateCodePenal", data)
+        cb(response or { success = false })
+    end)
+    if not ok then cb({ success = false }) end
+end)
+
+RegisterNuiCallback("police:deleteCodePenal", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:deleteCodePenal", data)
+        cb(response or { success = false })
+    end)
+    if not ok then cb({ success = false }) end
+end)
+
 -- Intervention reports callbacks
 RegisterNuiCallback("police:getCitizenInterventionReports", function(data, cb)
     local ok, err = pcall(function()
@@ -477,6 +741,24 @@ RegisterNuiCallback("police:getCitizenInterventionReports", function(data, cb)
         cb(response or {})
     end)
     if not ok then cb({}) end
+end)
+
+RegisterNuiCallback("police:getIntervention", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:getIntervention", data)
+        cb(response or { success = false, records = {}, summary = {} })
+    end)
+    if not ok then cb({ success = false, records = {}, summary = {} }) end
+end)
+
+RegisterNuiCallback("police:setInterventionStatus", function(data, cb)
+    local ok, err = pcall(function()
+        data = ensureDecoded(data)
+        local response = TriggerServerCallback("police:setInterventionStatus", data)
+        cb(response or { success = false })
+    end)
+    if not ok then cb({ success = false }) end
 end)
 
 RegisterNuiCallback("police:createInterventionReport", function(data, cb)
@@ -829,4 +1111,284 @@ RegisterNuiCallback("cayo_visa:milice:updateExpiration", function(data, cb)
         cb(response or { success = false })
     end)
     if not ok then cb({ success = false }) end
+end)
+
+-- ── MDT Apple: units / alerts / live push ──────────────────────────────────
+
+RegisterNuiCallback("police:units:getData", function(_, cb)
+    local ok, response = pcall(TriggerServerCallback, "police:units:getData")
+    cb((ok and response) or { units = {}, myUnitId = nil })
+end)
+
+RegisterNuiCallback("police:units:createUnit", function(data, cb)
+    local ok, response = pcall(function()
+        data = ensureDecoded(data)
+        return TriggerServerCallback("police:units:createUnit", data or {})
+    end)
+    cb((ok and response) or { success = false, message = "Erreur serveur" })
+end)
+
+RegisterNuiCallback("police:units:joinUnit", function(data, cb)
+    data = ensureDecoded(data)
+    TriggerServerEvent("police:units:joinUnit", data or {})
+    cb({ success = true })
+end)
+
+RegisterNuiCallback("police:units:leaveUnit", function(_, cb)
+    TriggerServerEvent("police:units:leaveUnit")
+    cb({ success = true })
+end)
+
+RegisterNuiCallback("police:units:assign", function(data, cb)
+    local ok, response = pcall(function()
+        data = ensureDecoded(data)
+        return TriggerServerCallback("police:units:assign", data or {})
+    end)
+    cb((ok and response) or { success = false, message = "Erreur serveur" })
+end)
+
+RegisterNuiCallback("police:units:remove", function(data, cb)
+    local ok, response = pcall(function()
+        data = ensureDecoded(data)
+        return TriggerServerCallback("police:units:remove", data or {})
+    end)
+    cb((ok and response) or { success = false, message = "Erreur serveur" })
+end)
+
+RegisterNuiCallback("police:units:updateMeta", function(data, cb)
+    data = ensureDecoded(data)
+    TriggerServerEvent("police:units:updateMeta", data or {})
+    cb({ success = true })
+end)
+
+RegisterNuiCallback("police:units:changeMatricule", function(data, cb)
+    local ok, response = pcall(function()
+        data = ensureDecoded(data)
+        return TriggerServerCallback("police:units:changeMatricule", data)
+    end)
+    cb((ok and response) or { success = false })
+end)
+
+RegisterNuiCallback("police:units:rebuildMatricules", function(_, cb)
+    local ok, response = pcall(TriggerServerCallback, "police:units:rebuildMatricules")
+    cb((ok and response) or { success = false })
+end)
+
+RegisterNuiCallback("police:units:matriculeGaps", function(_, cb)
+    local ok, response = pcall(TriggerServerCallback, "police:units:matriculeGaps")
+    cb((ok and response) or { gaps = {} })
+end)
+
+RegisterNuiCallback("police:mdt:getAlerts", function(_, cb)
+    local ok, response = pcall(TriggerServerCallback, "police:mdt:getAlerts")
+    cb((ok and response) or {})
+end)
+
+RegisterNuiCallback("police:mdt:getMapCompanies", function(_, cb)
+    local ok, response = pcall(TriggerServerCallback, "police:mdt:getMapCompanies")
+    cb((ok and response) or {})
+end)
+
+RegisterNuiCallback("police:mdt:getMyCoords", function(_, cb)
+    local ped = PlayerPedId()
+    local c = GetEntityCoords(ped)
+    cb({ x = c.x + 0.0, y = c.y + 0.0, z = c.z + 0.0 })
+end)
+
+RegisterNuiCallback("police:mdt:clearAlert", function(data, cb)
+    data = ensureDecoded(data)
+    local ok, response = pcall(TriggerServerCallback, "police:mdt:finishAlert", data or {})
+    cb((ok and response) or { success = false })
+end)
+
+RegisterNuiCallback("police:mdt:takeAlert", function(data, cb)
+    data = ensureDecoded(data)
+    local ok, response = pcall(TriggerServerCallback, "police:mdt:takeAlert", data or {})
+    cb((ok and response) or { success = false })
+end)
+
+RegisterNuiCallback("police:mdt:finishAlert", function(data, cb)
+    data = ensureDecoded(data)
+    local ok, response = pcall(TriggerServerCallback, "police:mdt:finishAlert", data or {})
+    cb((ok and response) or { success = false })
+end)
+
+RegisterNuiCallback("police:mdt:setWaypoint", function(data, cb)
+    data = ensureDecoded(data) or {}
+    local x, y = tonumber(data.x), tonumber(data.y)
+    if x and y then
+        SetNewWaypoint(x + 0.0, y + 0.0)
+    end
+    cb({ success = true })
+end)
+
+RegisterNetEvent("mdtApple:update", function(payload)
+    if not isPanelOpen then return end
+    SendNUIMessage({ action = "mdtApple:update", data = payload or {} })
+end)
+
+RegisterNetEvent("mdtApple:alert", function(alert)
+    alert = alert or {}
+    if isPanelOpen then
+        SendNUIMessage({ action = "mdtApple:alert", data = alert })
+    end
+    -- Notifs / sons / blips → mdtApple:illegalPing / gofastPing (évite les doublons)
+end)
+
+local illegalBlips = {} -- [alertId] = blip
+local gofastBlipId = nil
+
+local function clearIllegalBlip(alertId)
+    local blip = illegalBlips[alertId]
+    if blip and DoesBlipExist(blip) then
+        RemoveBlip(blip)
+    end
+    illegalBlips[alertId] = nil
+    if gofastBlipId == alertId then gofastBlipId = nil end
+end
+
+local function upsertIllegalBlip(data)
+    local id = data and data.id
+    local x, y, z = tonumber(data and data.x), tonumber(data and data.y), tonumber(data and data.z) or 0.0
+    if not id or not x or not y then return end
+    local blip = illegalBlips[id]
+    if blip and DoesBlipExist(blip) then
+        SetBlipCoords(blip, x + 0.0, y + 0.0, z + 0.0)
+    else
+        blip = AddBlipForCoord(x + 0.0, y + 0.0, z + 0.0)
+        SetBlipSprite(blip, tonumber(data.sprite) or 161)
+        SetBlipColour(blip, tonumber(data.color) or 1)
+        SetBlipScale(blip, 0.95)
+        SetBlipAsShortRange(blip, false)
+        BeginTextCommandSetBlipName("STRING")
+        AddTextComponentSubstringPlayerName(tostring(data.title or "Alerte MDT"))
+        EndTextCommandSetBlipName(blip)
+        illegalBlips[id] = blip
+    end
+    if data.kind == "gofast" then gofastBlipId = id end
+    if data.waypoint then
+        SetNewWaypoint(x + 0.0, y + 0.0)
+    end
+end
+
+local function playIllegalAlertSound(data)
+    local name = (data and data.sound) or "Event_Start_Text"
+    local set = (data and data.soundSet) or "GTAO_FM_Events_Soundset"
+    PlaySoundFrontend(-1, name, set, true)
+    -- Alerte sonore renforcée (Go Fast / braquages / tirs)
+    local kind = data and data.kind
+    local loud = kind == "gofast" or kind == "fleeca" or kind == "pacific"
+        or kind == "jewelry" or kind == "supermarket" or kind == "atm"
+        or kind == "gunshot" or kind == "burglary"
+    if loud then
+        CreateThread(function()
+            Wait(280)
+            PlaySoundFrontend(-1, "TIMER_STOP", "HUD_MINI_GAME_SOUNDSET", true)
+            Wait(220)
+            PlaySoundFrontend(-1, name, set, true)
+            Wait(180)
+            PlaySoundFrontend(-1, "Beep_Red", "HUD_FRONTEND_DEFAULT_SOUNDSET", true)
+        end)
+    end
+end
+
+local function handleIllegalPing(data, opts)
+    data = data or {}
+    opts = opts or {}
+    if not VFW or not VFW.PlayerData or not VFW.PlayerData.job then return end
+    if type(IsLawEnforcementJob) == "function" and not IsLawEnforcementJob(VFW.PlayerData.job.name) then
+        return
+    end
+    if not opts.silentSound then
+        playIllegalAlertSound(data)
+    end
+    upsertIllegalBlip(data)
+    -- Blip temporaire (sauf Go Fast tracké jusqu'à la fin de mission)
+    if data.kind ~= "gofast" and data.id then
+        local alertId = data.id
+        SetTimeout(8 * 60 * 1000, function()
+            clearIllegalBlip(alertId)
+        end)
+    end
+    -- HUD alertes police dédié (hors notifications générales)
+    if not opts.silentUi then
+        SendNUIMessage({
+            action = "mdtApple:policeToast",
+            data = {
+                id = data.id,
+                kind = data.kind or "illegal",
+                group = data.group,
+                title = data.title or "Alerte",
+                message = data.message or "Nouvelle alerte — ouvre la carte Alertes",
+                x = data.x,
+                y = data.y,
+                z = data.z,
+                subtitle = opts.subtitle or "Dispatch",
+                duration = opts.duration or (data.kind == "gofast" and 16000 or 12000),
+            },
+        })
+    end
+    -- Sync tablette si ouverte
+    SendNUIMessage({ action = "mdtApple:alert", data = data })
+end
+
+RegisterNetEvent("mdtApple:illegalPing", function(data)
+    handleIllegalPing(data, { subtitle = "Alerte" })
+end)
+
+RegisterNetEvent("mdtApple:gofastPing", function(data)
+    data = data or {}
+    data.kind = "gofast"
+    data.sprite = data.sprite or 225
+    data.color = data.color or 1
+    data.waypoint = true
+    data.sound = data.sound or "Event_Start_Text"
+    data.soundSet = data.soundSet or "GTAO_FM_Events_Soundset"
+    if data.update then
+        data.message = data.message or "Go Fast — nouvelle position GPS (maj 10s)"
+    end
+    handleIllegalPing(data, {
+        subtitle = "Poursuite",
+        silentSound = data.update == true,
+        silentUi = data.update == true, -- pas de toast à chaque maj 10s
+    })
+    if data.update then
+        PlaySoundFrontend(-1, "Beep_Red", "HUD_FRONTEND_DEFAULT_SOUNDSET", true)
+    end
+end)
+
+RegisterNetEvent("mdtApple:gofastClear", function(alertId)
+    if alertId then
+        clearIllegalBlip(alertId)
+    elseif gofastBlipId then
+        clearIllegalBlip(gofastBlipId)
+    end
+    SendNUIMessage({ action = "mdtApple:alertCleared", data = { id = alertId } })
+    SendNUIMessage({
+        action = "mdtApple:policeToast",
+        data = {
+            id = alertId or ("clear-" .. tostring(GetGameTimer())),
+            kind = "gofast",
+            title = "Go Fast",
+            message = "Signal terminé — GPS retiré",
+            subtitle = "Fin",
+            duration = 6000,
+            cleared = true,
+        },
+    })
+end)
+
+RegisterNetEvent("mdtApple:patrolAssigned", function(payload)
+    SendNUIMessage({ action = "mdtApple:patrolAssigned", data = payload or {} })
+    if VFW and VFW.ShowNotification then
+        VFW.ShowNotification({
+            type = "JAUNE",
+            content = ("Affecte a la patrouille : %s"):format((payload and payload.name) or "Patrouille"),
+        })
+    end
+end)
+
+RegisterNetEvent("police:units:updated", function(payload)
+    if not isPanelOpen then return end
+    SendNUIMessage({ action = "mdtApple:update", data = { type = "units", data = payload } })
 end)

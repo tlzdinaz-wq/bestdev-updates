@@ -44,62 +44,8 @@ end
 -- ============================================================
 
 function OpenDispatchPanel()
-    if dispatchPanelOpen then
-        return
-    end
-
-    if not VFW.PlayerData or not VFW.PlayerData.job then
-        return
-    end
-
-    if not IsPoliceJob(VFW.PlayerData.job.name) then
-        return
-    end
-
-    if not VFW.PlayerData.job.onDuty then
-        VFW.ShowNotification({ type = "JOB", title = VFW.PlayerData.job.label or VFW.PlayerData.job.name or "sasp", subtitle = "Dispatch", image = VFW.CDN.Get("entreprise/" .. (VFW.PlayerData.job.name or "sasp") .. ".png"), content = "Vous devez être en service" })
-        return
-    end
-
-    dispatchPanelOpen = true
-
-    local jobName = VFW.PlayerData.job.name
-    local jobLabel = VFW.PlayerData.job.label or jobName or "Police"
-
-    SendNUIMessage({
-        action = "nui:PoliceDispatch:panelVisible",
-        data = true,
-    })
-
-    SendNUIMessage({
-        action = "nui:PoliceDispatch:setJobLabel",
-        data = jobLabel,
-    })
-
-    -- Cursor visible + game controls still work (drive, walk, etc.)
-    VFW.Nui.Focus(true, true)
-
-    -- Block combat + camera movement
-    CreateThread(function()
-        while dispatchPanelOpen do
-            DisableControlAction(0, 1, true)    -- Look LR
-            DisableControlAction(0, 2, true)    -- Look UD
-            DisableControlAction(0, 24, true)   -- Attack
-            DisableControlAction(0, 25, true)   -- Aim
-            DisableControlAction(0, 47, true)   -- Weapon (G)
-            DisableControlAction(0, 58, true)   -- Weapon (throw)
-            DisableControlAction(0, 140, true)  -- Melee light
-            DisableControlAction(0, 141, true)  -- Melee heavy
-            DisableControlAction(0, 142, true)  -- Melee alternate
-            DisableControlAction(0, 143, true)  -- Melee block
-            DisableControlAction(0, 263, true)  -- Melee attack 1
-            DisableControlAction(0, 264, true)  -- Melee attack 2
-            DisableControlAction(0, 257, true)  -- Attack 2
-            DisableControlAction(0, 45, true)   -- Reload
-            DisableControlAction(0, 37, true)   -- Select weapon
-            Wait(0)
-        end
-    end)
+    -- Ancien panel Dispatch désactivé (le suivi se fait via le MDT).
+    return
 end
 
 function CloseDispatchPanel()
@@ -127,19 +73,12 @@ RegisterCommand("openDispatchPanel", function()
     OpenDispatchPanel()
 end, false)
 
--- Configurable keybind (appears in FiveM Settings > Key Bindings)
+-- Ancien raccourci Dispatch (L) désactivé
 RegisterCommand("+toggleDispatch", function()
-    if dispatchPanelOpen then
-        CloseDispatchPanel()
-    else
-        OpenDispatchPanel()
-    end
 end, false)
 
 RegisterCommand("-toggleDispatch", function()
 end, false)
-
-RegisterKeyMapping("+toggleDispatch", "Ouvrir/Fermer le Dispatch", "keyboard", "l")
 
 RegisterNuiCallback("dispatch:closePanel", function(_, cb)
     CloseDispatchPanel()

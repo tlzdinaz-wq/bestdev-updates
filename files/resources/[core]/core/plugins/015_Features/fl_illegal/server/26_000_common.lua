@@ -181,6 +181,8 @@ function IL.AlertPolice(eventName, ...)
     for i = 1, #sources do
         TriggerClientEvent(eventName, sources[i], ...)
     end
+    -- MDT Apple / dispatch unifié (écouteur dans 34_13_police.lua)
+    TriggerEvent("core:illegal:policeAlert", eventName, ...)
 end
 
 function IL.Query(query, params)

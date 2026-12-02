@@ -41,7 +41,7 @@ local function buildAnnounce(society, title, subtitle, titleColor, content)
         subtitle = subtitle,
         subtitleColor = titleColor,
         content = content,
-        duration = 12,
+        duration = 5,
     }
 end
 

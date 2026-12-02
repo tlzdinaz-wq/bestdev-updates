@@ -3,7 +3,7 @@
 fx_version "cerulean"
 game "gta5"
 
--- NUI des menus : bundle web/dist habille par assets/skin.css (source hors de la base).
+-- NUI des menus : bundle web/dist + skins multi-styles (dont prism/stack/float3d).
 -- web/app est une page alternative, non chargee.
 ui_page 'web/dist/index.html'
 
@@ -13,6 +13,7 @@ files {
 	'web/dist/index.html',
     'web/dist/assets/*.js',
     'web/dist/assets/*.css',
+    'web/dist/assets/skins/*.css',
     'web/dist/assets/*.mp3',
     'web/dist/assets/banners/*.webp',
     'web/dist/assets/icons/*.webp',
@@ -44,5 +45,7 @@ exports {
     'SetMenuOrientation',
     'GetMaxItems',
     'SetMaxItems',
+    'GetSkin',
+    'SetSkin',
     'CloseAll',
 }

@@ -272,17 +272,6 @@ html.hud-has-real-notifs .hud-layout-notif-preview {
   line-height: 1.4;
 }
 
-html.hud-layout-edit .status-hud-wrapper,
-html.hud-layout-edit .health-armor-wrapper,
-html.hud-layout-edit .Speedometer-container,
-html.hud-layout-edit .server-logo-wrapper,
-html.hud-layout-edit .server-logo-wrapper--left,
-html.hud-layout-edit .notistack-SnackbarContainer {
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-
 .hud-layout-editor {
   display: none;
   position: fixed;
@@ -302,6 +291,7 @@ html.hud-layout-edit .notistack-SnackbarContainer {
   left: 50%;
   top: 1.4vh;
   transform: translateX(-50%);
+  z-index: 100000;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -347,6 +337,7 @@ html.hud-layout-edit .notistack-SnackbarContainer {
 .hud-layout-box {
   pointer-events: auto;
   position: absolute;
+  z-index: 1;
   box-sizing: border-box;
   /* Pas de contour : seules les interfaces se voient. Un léger halo au survol montre ce qu'on attrape. */
   border: 2px solid transparent;

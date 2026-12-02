@@ -1,14 +1,35 @@
 -- =====================
--- Taxi App (lb-phone custom app)
+-- Taxi App (sd-phone via lb-phone compat exports)
 -- =====================
 
 local APP_ID <const> = "taxi-app"
 
+--- Appelle un export téléphone sans planter si lb-phone n'existe pas (sd-phone).
+local function callPhoneExport(name, ...)
+    local ok, a, b = pcall(function(...)
+        return exports["lb-phone"][name](exports["lb-phone"], ...)
+    end, ...)
+    if ok then return true, a, b end
+
+    local phone = VFW.PhoneResource and VFW.PhoneResource() or nil
+    if phone and phone ~= "lb-phone" then
+        ok, a, b = pcall(function(...)
+            return exports[phone][name](exports[phone], ...)
+        end, ...)
+        if ok then return true, a, b end
+    end
+    return false
+end
+
 local function SendAppMessage(event, data)
-    exports["lb-phone"]:SendCustomAppMessage(APP_ID, {
+    callPhoneExport("SendCustomAppMessage", APP_ID, {
         action = event,
-        data = data
+        data = data,
     })
+end
+
+local function PhoneNotify(payload)
+    callPhoneExport("SendNotification", payload)
 end
 
 -- Track pending requests (driver side)
@@ -79,10 +100,9 @@ local appConfig = {
 }
 
 local function RegisterTaxiApp()
-    local ok, added
-    for attempt = 1, 5 do
-        ok, added = pcall(exports["lb-phone"].AddCustomApp, exports["lb-phone"], appConfig)
-        if ok and added then break end
+    for _ = 1, 5 do
+        local ok, added = callPhoneExport("AddCustomApp", appConfig)
+        if ok and added then return end
         Wait(2000)
     end
 end
@@ -224,7 +244,7 @@ RegisterNetEvent("taxi:app:rideAccepted", function(driverName, societyLabel, dri
         driverPhone = driverPhone,
     })
 
-    exports["lb-phone"]:SendNotification({
+    PhoneNotify({
         app = APP_ID,
         title = "Chauffeur en route",
         content = driverName .. " (" .. (societyLabel or "Taxi") .. ") arrive vers vous",
@@ -236,7 +256,7 @@ RegisterNetEvent("taxi:app:noDriverAvailable", function(reason)
     StopClientPositionTracking()
     SendAppMessage("noDriverAvailable", { reason = reason })
 
-    exports["lb-phone"]:SendNotification({
+    PhoneNotify({
         app = APP_ID,
         title = reason == "timeout" and "Délai expiré" or "Aucun chauffeur",
         content = reason == "timeout" and "Aucun chauffeur n'a accepté votre demande" or "Aucun taxi n'est disponible pour le moment",
@@ -248,7 +268,7 @@ RegisterNetEvent("taxi:app:rideCancelled", function(reason)
     StopClientPositionTracking()
     SendAppMessage("rideCancelled", {})
 
-    exports["lb-phone"]:SendNotification({
+    PhoneNotify({
         app = APP_ID,
         title = "Course annulée",
         content = reason or "La course a été annulée",
@@ -259,7 +279,7 @@ end)
 RegisterNetEvent("taxi:app:driverArrived", function(_driverName)
     SendAppMessage("driverArrived", {})
 
-    exports["lb-phone"]:SendNotification({
+    PhoneNotify({
         app = APP_ID,
         title = "Chauffeur arrivé",
         content = "Votre chauffeur est arrivé au point de prise en charge",
@@ -271,7 +291,7 @@ RegisterNetEvent("taxi:app:rideCompleted", function()
     StopClientPositionTracking()
     SendAppMessage("rideCompleted", {})
 
-    exports["lb-phone"]:SendNotification({
+    PhoneNotify({
         app = APP_ID,
         title = "Course terminée",
         content = "Bonne route !",
@@ -301,7 +321,7 @@ RegisterNetEvent("taxi:driver:newRequest", function(requestId, clientName, posit
         zone = zone,
     })
 
-    exports["lb-phone"]:SendNotification({
+    PhoneNotify({
         app = APP_ID,
         title = "Nouvelle course",
         content = clientName .. " demande un taxi - " .. location,
@@ -338,7 +358,7 @@ end)
 RegisterNetEvent("taxi:driver:arrivedAtClient", function()
     SendAppMessage("driverArrivedAtClient", {})
 
-    exports["lb-phone"]:SendNotification({
+    PhoneNotify({
         app = APP_ID,
         title = "Client à proximité",
         content = "Validez la fin de la course une fois le client à bord",
@@ -349,7 +369,7 @@ end)
 RegisterNetEvent("taxi:driver:activeRideCancelled", function(message)
     SendAppMessage("activeRideCancelled", {})
 
-    exports["lb-phone"]:SendNotification({
+    PhoneNotify({
         app = APP_ID,
         title = "Course annulée",
         content = message or "La course a été annulée",
@@ -360,7 +380,7 @@ end)
 RegisterNetEvent("taxi:driver:rideCompleted", function()
     SendAppMessage("rideCompleted", {})
 
-    exports["lb-phone"]:SendNotification({
+    PhoneNotify({
         app = APP_ID,
         title = "Course terminée",
         content = "Bonne route !",
@@ -377,7 +397,7 @@ RegisterNetEvent("taxi:driver:rideCancelled", function(requestId, notifMessage)
         })
     end
 
-    exports["lb-phone"]:SendNotification({
+    PhoneNotify({
         app = APP_ID,
         title = "Course annulée",
         content = notifMessage or "La course a été annulée",

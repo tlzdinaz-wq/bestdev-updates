@@ -107,6 +107,7 @@ end
 function VFW.Earthquake.Stop()
     earthquakeTimer = nil
     GlobalState.earthquake = nil
+    -- Broadcast stop to all clients (state bag nil can be delayed / missed)
     TriggerClientEvent("vfw:earthquake:stop", -1)
     return true
 end

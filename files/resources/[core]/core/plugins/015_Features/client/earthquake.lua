@@ -174,32 +174,32 @@ local function StartEarthquake(force, frequency, direction, seed, duration, weat
     TriggerEvent("vfw:seisme:announcement", "ALERTE SÉISME", "Un séisme est en cours a San Andreas. Mettez vous en sécurité. !", 12)
 end
 
--- Stop the earthquake with smooth transition
+-- Stop the earthquake immediately (no blocking Wait — safe from events / state bags)
 function StopEarthquake()
+    local wasActive = earthquakeActive
     earthquakeActive = false
 
-    -- Smooth camera shake stop
-    StopGameplayCamShaking(false)  -- false for smooth stop
-    Wait(100)
-    StopGameplayCamShaking(true)  -- Ensure it's fully stopped
+    StopGameplayCamShaking(true)
 
-    -- Restore weather
-    if previousWeather then
-        SetWeatherTypeNowPersist(previousWeather)
-    else
-        ClearWeatherTypePersist()
-    end
-    SetWind(0.0)
-    SetWindSpeed(0.0)
+    local weatherToRestore = previousWeather
+    previousWeather = nil
 
-
-
-    -- Clear effects
-    SetArtificialLightsState(GlobalState.blackout == true)
-    ClearTimecycleModifier()
-
-    TriggerEvent("vfw:seisme:announcement:end", "FIN DE SÉISME",
-        "Le séisme est terminé. Vous pouvez sortir de votre abri en toute sécurité.", 8)
+    CreateThread(function()
+        StopGameplayCamShaking(true)
+        if weatherToRestore then
+            SetWeatherTypeNowPersist(weatherToRestore)
+        else
+            ClearWeatherTypePersist()
+        end
+        SetWind(0.0)
+        SetWindSpeed(0.0)
+        SetArtificialLightsState(GlobalState.blackout == true)
+        ClearTimecycleModifier()
+        if wasActive then
+            TriggerEvent("vfw:seisme:announcement:end", "FIN DE SÉISME",
+                "Le séisme est terminé. Vous pouvez sortir de votre abri en toute sécurité.", 8)
+        end
+    end)
 end
 
 -- Apply forces and ragdolls to vehicles/objects/peds with intensity multiplier
@@ -351,7 +351,7 @@ end)
 
 -- State bag handler for synchronization
 AddStateBagChangeHandler("earthquake", nil, function(bagName, key, value, _unused, replicated)
-    if value then
+    if type(value) == "table" and value.duration then
         StartEarthquake(value.force, value.frequency, value.direction, value.seed, value.duration, value.weather)
     else
         StopEarthquake()

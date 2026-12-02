@@ -369,9 +369,23 @@ function VFW.ToggleNotificationsVisibility(visibility)
     })
 end
 
----@param alert table
+---@param content string|nil
+---@param image string|nil
 ---@return nil
 function VFW.CreateAlert(content, image)
+    if type(image) ~= "string" or image == "" then
+        local path = GetConvar("core_brand_notification_logo", "")
+        if path == "" and type(BRANDING) == "table" then
+            path = BRANDING.notificationLogo or BRANDING.logo or "logo/logo.svg"
+        end
+        if path == "" then path = "logo/logo.svg" end
+        if VFW.CdnUrl then
+            local ok, url = pcall(VFW.CdnUrl, path)
+            image = (ok and url) or path
+        else
+            image = path
+        end
+    end
     SendNUIMessage({
         action = "nui:hud:create-alert",
         data = {

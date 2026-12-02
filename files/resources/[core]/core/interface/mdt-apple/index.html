@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MDT Police</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./apple.css" />
+</head>
+<body>
+  <div id="mdt-root" class="mdt-root" hidden>
+    <div class="mdt-shell">
+      <header class="mdt-top">
+        <div class="mdt-brand">
+          <img id="mdt-logo" class="mdt-logo" alt="" />
+          <div class="mdt-brand-text">
+            <strong id="mdt-title">MDT Police</strong>
+            <span id="mdt-subtitle">—</span>
+          </div>
+        </div>
+        <nav class="mdt-tabs" id="mdt-tabs"></nav>
+        <div class="mdt-user">
+          <div class="mdt-user-text">
+            <strong id="mdt-player-name">—</strong>
+            <span id="mdt-player-grade">—</span>
+          </div>
+          <div id="mdt-avatar" class="mdt-avatar">AA</div>
+          <button type="button" class="mdt-icon-btn" id="mdt-minimize" title="Réduire">−</button>
+          <button type="button" class="mdt-icon-btn mdt-icon-btn--close" id="mdt-close" title="Fermer">×</button>
+        </div>
+      </header>
+      <main class="mdt-body" id="mdt-body"></main>
+    </div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

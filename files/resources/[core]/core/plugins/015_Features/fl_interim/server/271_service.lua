@@ -28,12 +28,17 @@ end
 
 local UPSERT_STATE <const> = "INSERT INTO interim_player_state (`identifier`, `job`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `job` = VALUES(`job`)"
 
---- Prend le métier d'intérim `jobId` (en quittant l'éventuel autre métier d'intérim).
+--- Prend le métier d'intérim `jobId` (en quittant l'éventuel autre métier d'intérim + le job principal).
 local function takeJob(source, xPlayer, jobId, label)
     local previous = InterimServer.GetInterimJob(xPlayer)
     if previous and previous ~= jobId then
         InterimServer.StopService(source, previous)
         InterimServer.ReleaseSpots(previous, source)
+    end
+
+    -- Exclusif avec le métier principal : on passe en chômage pour éviter le double métier.
+    if InterimServer.HasRealJob(xPlayer) and xPlayer.setJob then
+        xPlayer.setJob("unemployed", 0, false)
     end
 
     InterimServer.SetInterimJob(xPlayer, jobId)
@@ -83,11 +88,31 @@ AddEventHandler("vfw:playerLoaded", function(source, xPlayer)
     local jobId = InterimServer.GetInterimJob(xPlayer)
     if not jobId then return end
 
+    -- Anciens personnages : job réel + intérim → on garde le job, on drop l'intérim.
+    if InterimServer.HasRealJob(xPlayer) then
+        InterimServer.ClearInterimJob(source, xPlayer)
+        return
+    end
+
     SetTimeout(6000, function()
         if VFW.GetPlayerFromId(source) then
             InterimServer.StartService(source, jobId)
         end
     end)
+end)
+
+--- setJob d'un vrai métier → quitte l'intérim (unemployed ne touche pas à l'intérim).
+AddEventHandler("vfw:setJob", function(source, job, _previous)
+    if not job or type(job.name) ~= "string" then return end
+    if job.name == "" or job.name == "unemployed" then return end
+
+    local xPlayer = VFW.GetPlayerFromId(source)
+    if not xPlayer then return end
+    if not InterimServer.GetInterimJob(xPlayer) then return end
+
+    if InterimServer.ClearInterimJob(source, xPlayer) then
+        InterimServer.Notify(source, "JAUNE", "Votre métier d'intérim a été retiré (nouveau métier).")
+    end
 end)
 
 AddEventHandler("vfw:playerDropped", function(source)

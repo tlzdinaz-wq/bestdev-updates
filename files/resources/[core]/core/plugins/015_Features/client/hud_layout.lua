@@ -279,6 +279,45 @@ local function hasPlacedLayout()
     return hasCustom() or serverLayout ~= nil or editing
 end
 
+local minimapShape = "rect"
+local circleMaskReady = false
+local CIRCLE_DICT = "circlemap"
+
+local function ensureCircleMask()
+    if circleMaskReady then return true end
+    RequestStreamedTextureDict(CIRCLE_DICT, false)
+    local guard = 0
+    while not HasStreamedTextureDictLoaded(CIRCLE_DICT) and guard < 200 do
+        Wait(0)
+        guard = guard + 1
+    end
+    if not HasStreamedTextureDictLoaded(CIRCLE_DICT) then
+        return false
+    end
+    AddReplaceTexture("platform:/textures/graphics", "radarmasksm", CIRCLE_DICT, "radarmasksm")
+    AddReplaceTexture("platform:/textures/graphics", "radarmask1g", CIRCLE_DICT, "radarmasksm")
+    circleMaskReady = true
+    return true
+end
+
+local function clearCircleMask()
+    if not circleMaskReady then return end
+    RemoveReplaceTexture("platform:/textures/graphics", "radarmasksm")
+    RemoveReplaceTexture("platform:/textures/graphics", "radarmask1g")
+    SetStreamedTextureDictAsNoLongerNeeded(CIRCLE_DICT)
+    circleMaskReady = false
+end
+
+local function applyClipType()
+    if minimapShape == "round" then
+        ensureCircleMask()
+        SetMinimapClipType(1)
+    else
+        clearCircleMask()
+        SetMinimapClipType(0)
+    end
+end
+
 local function boxToNative(box)
     box = box or DEFAULTS.minimap
     local pad = safezonePad()
@@ -287,11 +326,25 @@ local function boxToNative(box)
     local posY = (box.y or 79.2) / 100 - pad
     local sizeX = (box.w or 15.0) / 100
     local sizeY = (box.h or 18.9) / 100
+    -- Forme ronde : carré pixel-perfect (sizeY en fraction hauteur écran).
+    if minimapShape == "round" then
+        local resX, resY = GetActiveScreenResolution()
+        if resX > 0 and resY > 0 then
+            sizeY = sizeX * (resX / resY)
+        end
+    end
     return posX, posY, sizeX, sizeY, "T"
 end
 
 local function setMinimapComponents(posX, posY, sizeX, sizeY, alignY)
     alignY = alignY or "T"
+    if minimapShape == "round" then
+        -- Positions adaptées au masque circulaire (radarmasksm remplacé).
+        SetMinimapComponentPosition("minimap", "L", alignY, posX, posY, sizeX, sizeY)
+        SetMinimapComponentPosition("minimap_mask", "L", alignY, posX, posY, sizeX, sizeY)
+        SetMinimapComponentPosition("minimap_blur", "L", alignY, posX - sizeX * 0.05, posY - sizeY * 0.02, sizeX * 1.15, sizeY * 1.15)
+        return
+    end
     local maskY = posY + 0.03
     local blurY = alignY == "T" and (posY - 0.02) or (posY + 0.02)
     SetMinimapComponentPosition("minimap", "L", alignY, posX, posY, sizeX, sizeY)
@@ -328,6 +381,7 @@ local function queueRadarRefresh()
 end
 
 local function applyMinimap(box, refresh)
+    applyClipType()
     local posX, posY, sizeX, sizeY, alignY = nativeFromLayout(box or (layout and layout.minimap))
     setMinimapComponents(posX, posY, sizeX, sizeY, alignY)
     DisplayRadar(true)
@@ -510,6 +564,21 @@ function VFW.HudLayout.PushStaffPlace()
     })
 end
 
+function VFW.HudLayout.SetMinimapShape(shape)
+    shape = tostring(shape or "rect")
+    if shape ~= "round" then
+        shape = "rect"
+    end
+    minimapShape = shape
+    applyClipType()
+    layout = layout or loadLayout()
+    applyMinimap(layout and layout.minimap, true)
+end
+
+function VFW.HudLayout.GetMinimapShape()
+    return minimapShape
+end
+
 function VFW.HudLayout.GetAnchor()
     layout = layout or loadLayout()
     local box = layout.minimap
@@ -518,6 +587,9 @@ function VFW.HudLayout.GetAnchor()
     local top_y = (box.y or 79.2) / 100
     local mmWidth = (box.w or 15.0) / 100
     local mmHeight = (box.h or 18.9) / 100
+    if minimapShape == "round" and res_x > 0 and res_y > 0 then
+        mmHeight = mmWidth * (res_x / res_y)
+    end
     return {
         width = mmWidth,
         height = mmHeight,
@@ -569,15 +641,24 @@ function VFW.HudLayout.StartEditor(mode)
     pcall(function()
         exports["VUI"]:CloseAll()
     end)
-    DisplayRadar(true)
-    if VFW.Nui and VFW.Nui.HudVisible then
-        VFW.Nui.HudVisible(true)
+    local prefs = (VFW.GetHudVisualPrefs and VFW.GetHudVisualPrefs()) or {}
+    -- Ne pas réafficher ce que le joueur a masqué dans le Panel HUD
+    if VFW.ApplyHudVisualPrefs then
+        VFW.ApplyHudVisualPrefs()
+    else
+        if not prefs.hideHUD then
+            if VFW.Nui and VFW.Nui.HudVisible then
+                VFW.Nui.HudVisible(true)
+            end
+            if ShowStatusHUD then
+                ShowStatusHUD(true)
+            end
+        end
+        DisplayRadar(not prefs.hideMinimap and not prefs.hideHUD)
+        SendNUIMessage({ action = "nui:logo:visible", data = not prefs.hideLogo })
+        SendNUIMessage({ action = "nui:igInfo:visible", data = not prefs.hideIGInfo })
     end
-    if ShowStatusHUD then
-        ShowStatusHUD(true)
-    end
-    SendNUIMessage({ action = "nui:logo:visible", data = true })
-    SendNUIMessage({ action = "nui:igInfo:visible", data = true })
+    -- Compteur : aperçu pour le placement uniquement (pas un toggle Panel)
     SendNUIMessage({
         action = "nui:speedometer:visible",
         data = {
@@ -595,17 +676,31 @@ function VFW.HudLayout.StartEditor(mode)
         }
     })
     applyNui(layout)
-    applyMinimap(layout.minimap, true)
+    if not prefs.hideMinimap and not prefs.hideHUD then
+        applyMinimap(layout.minimap, true)
+    end
     applyVuiOffset(false)
     applyPreviewOffset(false)
     SendNUIMessage({
         action = "nui:hudlayout:edit",
         data = layout,
         scope = editingServer and "server" or "player",
+        hidden = {
+            minimap = prefs.hideMinimap == true or prefs.hideHUD == true,
+            status = prefs.hideHUD == true,
+            health = prefs.hideHUD == true,
+            logo = prefs.hideLogo == true,
+            eco = prefs.hideEco == true,
+            igInfo = prefs.hideIGInfo == true,
+        },
     })
     CreateThread(function()
         Wait(150)
         if not editing then return end
+        if VFW.ApplyHudVisualPrefs then
+            VFW.ApplyHudVisualPrefs()
+        end
+        -- Après les prefs : réafficher le compteur d'aperçu (cloné dans le cadre)
         SendNUIMessage({
             action = "nui:speedometer:visible",
             data = {
@@ -704,6 +799,9 @@ function VFW.HudLayout.StopEditor(save)
         SetNuiFocus(false, false)
     end
     applyAll(true)
+    if VFW.ApplyHudVisualPrefs then
+        VFW.ApplyHudVisualPrefs()
+    end
 end
 
 local function snapToServer()
@@ -882,4 +980,10 @@ CreateThread(function()
             Wait(1000)
         end
     end
+end)
+
+AddEventHandler("onResourceStop", function(res)
+    if res ~= GetCurrentResourceName() then return end
+    clearCircleMask()
+    SetMinimapClipType(0)
 end)

@@ -1116,17 +1116,6 @@ policeToolsSubMenu.OnOpen(function()
     )
 
     policeToolsSubMenu.Button(
-        "Dispatch",
-        "Raccourci configurable (L par défaut)",
-        nil, "arrow", false,
-        function()
-            -- Don't close the VUI menu — dispatch floats alongside it
-            _G._dispatchOpenedFromF4 = true
-            ExecuteCommand("openDispatchPanel")
-        end
-    )
-
-    policeToolsSubMenu.Button(
         "Objets",
         "Poser des objets de terrain (cônes, barrières...)",
         nil, "arrow", false,
@@ -1575,23 +1564,8 @@ local function renderJobMenu()
                 end, policeVehicleSubMenu)
             end
 
-            main.Button("Outils", "Bouclier, dispatch, objets, caméras", nil, "chevron", false, function()
+            main.Button("Outils", "K9, zones, objets", nil, "chevron", false, function()
             end, policeToolsSubMenu)
-
-            main.Button("Ouvrir le MDT", "Terminal de données police", nil, "chevron", false, function()
-                OpenPolicePanel()
-                main.close()
-            end)
-        end
-
-        -- Milice specific buttons (MDT only, actions are job-specific)
-        if VFW.PlayerData.job.name == "cayomilice" then
-            main.Separator("Milice Cayo")
-
-            main.Button("Ouvrir le MDT", "Terminal de la Milice de Cayo", nil, "chevron", false, function()
-                OpenPolicePanel()
-                main.close()
-            end)
         end
 
         -- USSS specific buttons

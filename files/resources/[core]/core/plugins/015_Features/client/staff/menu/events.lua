@@ -639,28 +639,32 @@ end
 
 --- .BuildEventsTpIplMenu
 function StaffMenu.BuildEventsTpIplMenu()
-    for tpIplId,tpIplData in pairs(VFW.ListTpIpl) do
-        local tableTpIpl, IdtblTpIpl = { "TP", "Supprimer" }, 1
+    VFW.ListTpIpl = VFW.ListTpIpl or {}
 
-        StaffMenu.eventsTpIpl.List(tpIplId, tpIplData.ipl.name, false, tableTpIpl, IdtblTpIpl, function(index, item)
-            if item == "TP" then
-                SetPedCoordsKeepVehicle(PlayerPedId(), vector3(tpIplData.enter.x, tpIplData.enter.y, tpIplData.enter.z - 1.0))
-            elseif item == "Supprimer" then
-                local confirmation = VFW.Nui.ChoiceInput("Suppression", "Êtes-vous sûr de vouloir supprimer ce point de TP ?", {
-                    { label = "Confirmer", value = "confirm" },
-                    { label = "Annuler", value = "cancel" }
-                })
+    for tpIplId, tpIplData in pairs(VFW.ListTpIpl) do
+        if type(tpIplData) == "table" and tpIplData.ipl and tpIplData.enter then
+            local tableTpIpl, IdtblTpIpl = { "TP", "Supprimer" }, 1
 
-                if confirmation == "confirm" then
-                    TriggerServerEvent("core:event:removetpipl", tpIplId)
-                    Wait(200)
-                    StaffMenu.eventsTpIpl.refresh()
+            StaffMenu.eventsTpIpl.List(tpIplId, tpIplData.ipl.name or tostring(tpIplId), false, tableTpIpl, IdtblTpIpl, function(index, item)
+                if item == "TP" then
+                    SetPedCoordsKeepVehicle(PlayerPedId(), vector3(tpIplData.enter.x, tpIplData.enter.y, tpIplData.enter.z - 1.0))
+                elseif item == "Supprimer" then
+                    local confirmation = VFW.Nui.ChoiceInput("Suppression", "Êtes-vous sûr de vouloir supprimer ce point de TP ?", {
+                        { label = "Confirmer", value = "confirm" },
+                        { label = "Annuler", value = "cancel" }
+                    })
+
+                    if confirmation == "confirm" then
+                        TriggerServerEvent("core:event:removetpipl", tpIplId)
+                        Wait(200)
+                        StaffMenu.eventsTpIpl.refresh()
+                    end
                 end
-            end
-        end)
+            end)
+        end
     end
 
-    if VFW.ListTpIpl == nil or next(VFW.ListTpIpl) == nil then
+    if next(VFW.ListTpIpl) == nil then
         StaffMenu.eventsTpIpl.Separator(" ")
         StaffMenu.eventsTpIpl.Separator("Aucun point de tp trouvé")
         StaffMenu.eventsTpIpl.Separator(" ")

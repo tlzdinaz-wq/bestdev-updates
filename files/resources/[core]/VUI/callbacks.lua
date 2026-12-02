@@ -67,11 +67,16 @@ RegisterNUICallback('vui:menu:click', function(data, cb)
         end
     end
 
+    -- Après un callback yield (TriggerServerCallback, Wait…), le menu peut
+    -- avoir été fermé / remplacé : ne pas indexer un VUI_CurrentMenu nil.
     if item.submenu then
+        if not VUI_CurrentMenu then return end
         table.insert(VUI_MenuStack, { menu = VUI_CurrentMenu, savedIndex = VUI_CurrentMenu.index })
         VUI_CurrentMenu._closeInternal()
         VUI_CurrentMenu = item.submenu
-        VUI_CurrentMenu.open()
+        if VUI_CurrentMenu then
+            VUI_CurrentMenu.open()
+        end
     end
 end)
 
