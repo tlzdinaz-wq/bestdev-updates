@@ -1406,7 +1406,7 @@ function StaffMenu.BuildSelectPlayerForFactionMenu()
                         VFW.ShowNotification({ type = 'STAFF', variant = 'ERROR', subtitle = 'Outils Staff', message = "Joueur non trouvé ou non connecté." })
                         return false
                     end
-                    StaffMenu.data.factionsList = StaffMenu.FetchOrganizations(false) or {}
+                    StaffMenu.data.factionsList = StaffMenu.FetchOrganizations(true) or {}
                     if not StaffMenu.data.factionsList or not next(StaffMenu.data.factionsList) then
                         VFW.ShowNotification({ type = 'STAFF', variant = 'ERROR', subtitle = 'Outils Staff', message = "Impossible de charger la liste des factions." })
                         return false

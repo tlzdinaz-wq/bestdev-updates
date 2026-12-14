@@ -315,6 +315,19 @@ function StaffMenu.BuildPlayerMenu()
         end, StaffMenu.jobs)
     end
 
+    -- Le sous-menu des factions (StaffMenu.factions) était rattaché à ce menu mais aucun
+    -- bouton n'y menait : impossible de changer la faction d'un joueur depuis sa fiche.
+    if perms["setjob2"] then
+        P_Button(":users: CHANGER LA FACTION", "Faction actuelle : " .. tostring(info.factionFull or "Civil"), nil, "chevron", false, function()
+            -- liste rechargée : d'autres menus (casiers, builders) réécrivent factionsList dans un autre format
+            StaffMenu.FetchOrganizations(true)
+            if not StaffMenu.data.factionsList or not next(StaffMenu.data.factionsList) then
+                VFW.ShowNotification({ type = 'STAFF', variant = 'ERROR', subtitle = 'Gestion Factions', message = "Aucune faction n'existe pour le moment." })
+                return false
+            end
+        end, StaffMenu.factions)
+    end
+
     -- Changement de rang réservé aux Gérants Staff (niveau 5+)
     if (VFW.PlayerGlobalData.level or 0) >= 5 and StaffMenu.playerSetRank then
         P_Button(":mask: CHANGER LE RANG", "Modifier le rôle/rang du joueur (réservé Gérant Staff)", nil, "chevron", false, function()

@@ -78,3 +78,15 @@ html.vui-preview-free .vui__menu__playerPreview{
 .vui__colorPicker__hue-wrapper{
   flex-shrink:0!important
 }
+
+/* Fiches VIP et caisse : largeur bornée quel que soit le thème.
+   La borne n'existait que dans skin.css (thème Classique) ; avec un autre thème la fiche
+   retombait à width:100% et, en position fixe, couvrait tout l'écran (valeurs hors de l'écran). */
+.vui__menu__vipPreview,
+.vui__menu__casePreview{
+  width:min(34em,46vw)!important;
+  max-width:34em!important;
+  box-sizing:border-box!important
+}
+.vui__menu__vipPreview__row{gap:1em}
+.vui__menu__vipPreview__row .value{text-align:right;overflow-wrap:anywhere}

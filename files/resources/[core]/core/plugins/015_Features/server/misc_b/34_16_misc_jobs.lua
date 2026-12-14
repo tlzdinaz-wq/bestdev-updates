@@ -36,7 +36,11 @@ MiscB.Cb("vfw:staff:getPlayerInfo", function(source, targetServerId)
     end
 
     local job = xTarget.job
-    local job2 = xTarget.job2
+
+    -- La faction d'un joueur est son équipe (crew_members / xPlayer.faction), pas job2 :
+    -- lire job2 affichait « Civil » et cachait la faction actuelle dans le menu staff.
+    local fac = Staff29 and Staff29.Factions and Staff29.Factions.Build and Staff29.Factions.Build(xTarget.identifier) or nil
+    local inFaction = fac and fac.name and fac.name ~= "nocrew" and fac.name ~= ""
     local hours = math.floor(playtime / 3600)
     local minutes = math.floor((playtime % 3600) / 60)
     local seconds = playtime % 60
@@ -57,9 +61,11 @@ MiscB.Cb("vfw:staff:getPlayerInfo", function(source, targetServerId)
         jobName = job and job.name or "unemployed",
         jobFull = job and (job.label or job.name) or "Civil",
         grade = MiscB.GradeLevel(xTarget),
-        faction = xTarget.faction,
-        factionName = job2 and job2.name or nil,
-        factionFull = job2 and (job2.label or job2.name) or "Civil",
+        faction = inFaction and (fac.label or fac.name) or xTarget.faction,
+        factionName = inFaction and fac.name or nil,
+        factionFull = inFaction and (fac.label or fac.name) or "Civil",
+        factionGrade = inFaction and fac.grade_label or nil,
+        factionGradeNum = inFaction and tonumber(fac.grade or fac.rank) or nil,
         group = xTarget.group,
         vipTier = xTarget.vipTier,
         uuid = xTarget.uuid,

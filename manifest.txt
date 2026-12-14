@@ -1,4 +1,4 @@
-#version	1.12.89	2026-12-14T17:14:00.843Z
+#version	1.12.89	2026-12-14T17:37:38.620Z
 #protected	resources/[core]/core/config/**
 #protected	resources/[core]/core/plugins/015_Features/config/**
 #protected	resources/[core]/eve_bridge/config.lua
@@ -2555,13 +2555,13 @@ e4b3ec6fddc14241adec79ffd864e3c8cf154d3bb186fe8df5afa48a4dde1062	12115	resources
 daa991ca11344d68d1095a8b6bc52c3683b3bed2ffb072575f295d2759824860	20093	resources/[core]/core/plugins/015_Features/client/staff/menu/locker.lua
 ae575c5455ce4cf344562b45fe535f94dba25592f7b1fea736d4b29360b7c81c	8457	resources/[core]/core/plugins/015_Features/client/staff/menu/mapCoords.lua
 7fe91096d349f3d31cabe6ca5a849d85723f44dfe21a57e2546e15843a7439fa	28071	resources/[core]/core/plugins/015_Features/client/staff/menu/offline_players.lua
-8704aa5fad794610b6450d7900bc874705602ef357610b61b3d61094aace92a0	66546	resources/[core]/core/plugins/015_Features/client/staff/menu/outils.lua
+c841c51b678f5cd70d992626180289f603250f8217bcd877201c0ffde10d572a	66545	resources/[core]/core/plugins/015_Features/client/staff/menu/outils.lua
 5fd5e82c64fdf81a3e68e4fd0c1c029a3ce8970b41828e0fe45322678e565223	15670	resources/[core]/core/plugins/015_Features/client/staff/menu/ped_management.lua
 035004fc2507e423bf4b8c91664e082be3bd9fd8a551736dfed7d94c0b22e09f	3025	resources/[core]/core/plugins/015_Features/client/staff/menu/periodic_notifications.lua
 f97c77160c1445cdebfc1b1f4e5bef04e086b98cc65b456122e12262908179ce	9897	resources/[core]/core/plugins/015_Features/client/staff/menu/permission_player.lua
 f515fb57e161800e64974dc1acf701893a955ab3820ddd32fb8d1a33a8eb367a	26143	resources/[core]/core/plugins/015_Features/client/staff/menu/permissions_management.lua
 5265b572b955077e4d0f333fce28bf46e9d39b221ea22267c724e6de11d541d0	34954	resources/[core]/core/plugins/015_Features/client/staff/menu/personal_actions.lua
-26fb892b1e0e7bf40ca70639294dcfa859adaeec9dd64b1302e02e4ba9b4f051	34946	resources/[core]/core/plugins/015_Features/client/staff/menu/player.lua
+7bd531ac24e96d93bc4bde473dc719fd151f76380bb2b0c0da7fcb0758e8b7d6	35805	resources/[core]/core/plugins/015_Features/client/staff/menu/player.lua
 2417689f9fac8f07ef25451830574f748f88080772b85d83719f95589404fcc6	6205	resources/[core]/core/plugins/015_Features/client/staff/menu/players.lua
 0ff8a4f97d761982d6163d2059653c9b56fe955a31eb183735d746d0e5674365	16061	resources/[core]/core/plugins/015_Features/client/staff/menu/pound.lua
 09efe15d0fea5cdf06a887fae790661bb500f05fe5a754c51b2a9f3715181abf	2635	resources/[core]/core/plugins/015_Features/client/staff/menu/prop_placer_menu.lua
@@ -2877,7 +2877,7 @@ ba4ecdd78996ef3ac8682ece074e8986830735f6256111631fed09b8e0c537a9	27995	resources
 68004aec1618d6c78f52b0ed76d255d8e941bd7022f912ae2e802ce9750f924a	43766	resources/[core]/core/plugins/015_Features/server/misc_b/34_14_gouvernement.lua
 4bd8e8302f1bd6b1fbe09cca0f5ca7629f58d5e70adfaaad42e0a3c0954ba36a	4418	resources/[core]/core/plugins/015_Features/server/misc_b/34_14_radio911.lua
 64bd561d0acef50af78352296ea33af660cede3f2ae474532a6d620131bd241b	19430	resources/[core]/core/plugins/015_Features/server/misc_b/34_15_media.lua
-f91f05c43fcc137fd9edff391bbf20aa33b58052f8509e46abf8aa72538a579c	17755	resources/[core]/core/plugins/015_Features/server/misc_b/34_16_misc_jobs.lua
+0f0f7e3fd0c2613c4dd7d2b78ec2b34819e9222eef9407080e12758e6ede02d1	18305	resources/[core]/core/plugins/015_Features/server/misc_b/34_16_misc_jobs.lua
 06103342be8d8de9b5f741d3162e0e198bf1e1ffd21d904ea7086cc7c81a46dd	14224	resources/[core]/core/plugins/015_Features/server/misc_b/34_17_police_alert_zones.lua
 912e4034fc75e0eb5fcca8f78f145b9748e0563204ae6821d506af1ef86fd16a	13838	resources/[core]/core/plugins/015_Features/server/misc_b/34_17_prison.lua
 05a877f20054534e9707ab1f46bffe2b345f3a4c07a2e805e7b11114539aa77f	8822	resources/[core]/core/plugins/015_Features/server/misc_b/34_18_police_fine_types.lua
@@ -3127,7 +3127,7 @@ ae35657b6228fc440b278c976c3efa91631c75635eae4aacafb48a3c030c4965	14445	resources
 703a8cabd3d8ad7b97cbb7c4d168be2765511d44c7192313cd81680348f653e9	4090	resources/[core]/VUI/web/dist/assets/icons/trash.webp
 194c608f5c2bf6ebf488b42602acfc9b7927cb9bc07b90cdf7b8408787a49ee1	34170	resources/[core]/VUI/web/dist/assets/index-481858d4.css
 a2dbb2d79dfe91a1ac017ba31404a9d972a7f6a33317fddcb8c724f349586105	206762	resources/[core]/VUI/web/dist/assets/index-4ce6745c.js
-03a109058350a1022d7aa1bd37421fc36854563bc16dba5067d92fedc07af5f1	2739	resources/[core]/VUI/web/dist/assets/layout-free.css
+faf4c4d5cde1e70ec4bf57b16bc5923bfd73dea7681e52d43142b447afbb4789	3262	resources/[core]/VUI/web/dist/assets/layout-free.css
 8cb27977e4ca56859f1008b28f7b4b0e29115562cbbe5967b3f3c242d89cfb81	21787	resources/[core]/VUI/web/dist/assets/skin.css
 dd6e8a4e3cdaf89f307736cf0c0606ffca0ed220a914319e3c41dbeb84f47a5d	17156	resources/[core]/VUI/web/dist/assets/skins/apple.css
 785888968ec4b67db2658dbbff8bb064a4fb6e98d542a9a7d7c810316ca4988d	11220	resources/[core]/VUI/web/dist/assets/skins/dual.css
@@ -3145,7 +3145,7 @@ b44d00ca2b30ef62676ef12407d35918355a779e4c8f4e9cc59a62cf7ca6af9b	11202	resources
 361e0fdfa89861726adcf49038821af2410361a54819ac22fdaed14bd5afd165	9302	resources/[core]/VUI/web/dist/assets/sounds/click.mp3
 1ab7d7f7634431275a342dc6f69e490aaa448d5c0864f665954fa7e9dfb879d4	4914	resources/[core]/VUI/web/dist/assets/sounds/hover.mp3
 bc56775573cc5dd0fa8123a829b5b57f5cf1d8a6993a57fd0823f6fa9b6369eb	42768	resources/[core]/VUI/web/dist/assets/sounds/notification.mp3
-5ae43f19d5971c7731fd9295ccf491a6b1ce0cbdbc6fe4ad6c8102f64f4d675d	1796	resources/[core]/VUI/web/dist/index.html
+ee14082f297c0ce51593c39886d04a04b7e2952d448c3bd4edfd330fd25c6481	1796	resources/[core]/VUI/web/dist/index.html
 7b988bb8061648f3a11e1fcd279112835dbe79605eeaf42d0c873cb3912e9c8b	264	resources/[gameplay]/custom-radio-animations/fxmanifest.lua
 f077030415982ae14ee86a920b34ae72793354f39da49ecf9bf139b7171fe126	6446	resources/[gameplay]/custom-radio-animations/stream/anim@belt_pose_hlstr.ycd
 5ae8203030c609d5f592f54f15e695749f394440942af69a1573992b5d07f234	6851	resources/[gameplay]/custom-radio-animations/stream/anim@cop_mic_pose_001.ycd
