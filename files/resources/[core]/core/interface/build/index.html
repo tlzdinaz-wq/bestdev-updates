@@ -521,7 +521,9 @@
       })();
     </script>
     <script src="./skin/boss-panel-bridge.js"></script>
-    <script type="module" crossorigin src="./assets/index-CgLoM61l.js?v=status4"></script>
+    <!-- Jamais de « ?v= » sur ce fichier : les pages chargées à la demande l'importent sous son nom nu.
+         Deux adresses = deux modules = l'interface entière démarrée deux fois (inventaire « superposé »). -->
+    <script type="module" crossorigin src="./assets/index-CgLoM61l.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/vendor-react-BnE6Ax5j.js">
     <link rel="modulepreload" crossorigin href="./assets/vendor-misc-BH6L59Xb.js">
     <link rel="modulepreload" crossorigin href="./assets/vendor-mui-D9asGdTL.js">
@@ -1419,6 +1421,173 @@
             if (document.documentElement.classList.contains('inventory-open')) return;
             activate();
           } else if (d.action === 'paidshop:hide') passive();
+        });
+      })();
+    </script>
+    <script>
+      // Go Fast : page dédiée (interface/gofast/) qui remplace l'ancien menu VUI. Le message nui:gofast:open lui est
+      // transmis ; callbacks NUI : nui:gofast-menu:select { region, category } et nui:gofast-menu:close.
+      (function () {
+        var ACTIONS = ['nui:gofast:open'];
+        var BASE = 'position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;padding:0;background:transparent;z-index:10012;';
+        var HIDDEN = BASE + 'display:none;pointer-events:none;';
+        var SHOWN = BASE + 'display:block;pointer-events:auto;';
+        var ready = false;
+        var pending = [];
+        var frame = document.createElement('iframe');
+        frame.id = 'gofast-menu';
+        frame.src = '../gofast/index.html';
+        frame.setAttribute('scrolling', 'no');
+        frame.style.cssText = HIDDEN;
+        frame.addEventListener('load', function () {
+          ready = true;
+          while (pending.length) {
+            var queued = pending.shift();
+            if (frame.contentWindow) frame.contentWindow.postMessage(queued, '*');
+          }
+        });
+        window.__nuiAppend(frame);
+        window.__uiDev.register(frame, 'gofast', function () { ready = false; });
+
+        function send(d) {
+          if (ready && frame.contentWindow) frame.contentWindow.postMessage(d, '*');
+          else pending.push(d);
+        }
+        function passive() {
+          frame.style.cssText = HIDDEN;
+          frame.blur();
+          window.focus();
+        }
+
+        window.addEventListener('message', function (e) {
+          var d = e && e.data;
+          if (!d || typeof d.action !== 'string') return;
+          if (d.action === 'gofastmenu:passive') {
+            if (e.source === frame.contentWindow) passive();
+            return;
+          }
+          if (d.action === 'core:branding:apply') { send(d); return; }
+          if (ACTIONS.indexOf(d.action) === -1) return;
+          send(d);
+          e.stopImmediatePropagation();
+          frame.style.cssText = SHOWN;
+          setTimeout(function () {
+            if (frame.contentWindow) frame.contentWindow.focus();
+          }, 0);
+        });
+      })();
+    </script>
+    <script>
+      // Banque Fleeca : page dédiée (interface/bank/) qui remplace l'écran du bundle. Les messages nui:banking:data et
+      // nui:banking:visible lui sont transmis et ne parviennent plus au bundle (stopImmediatePropagation : ce script est
+      // enregistré avant le module React). Les callbacks NUI (nui:banking:withdraw/deposit/transfer/payInvoice/close)
+      // n'ont pas changé.
+      (function () {
+        var ACTIONS = ['nui:banking:data', 'nui:banking:visible'];
+        var BASE = 'position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;padding:0;background:transparent;z-index:10012;';
+        var HIDDEN = BASE + 'display:none;pointer-events:none;';
+        var SHOWN = BASE + 'display:block;pointer-events:auto;';
+        var ready = false;
+        var pending = [];
+        var frame = document.createElement('iframe');
+        frame.id = 'bank-menu';
+        frame.src = '../bank/index.html';
+        frame.setAttribute('scrolling', 'no');
+        frame.style.cssText = HIDDEN;
+        frame.addEventListener('load', function () {
+          ready = true;
+          while (pending.length) {
+            var queued = pending.shift();
+            if (frame.contentWindow) frame.contentWindow.postMessage(queued, '*');
+          }
+        });
+        window.__nuiAppend(frame);
+        window.__uiDev.register(frame, 'bank', function () { ready = false; });
+
+        function send(d) {
+          if (ready && frame.contentWindow) frame.contentWindow.postMessage(d, '*');
+          else pending.push(d);
+        }
+        function passive() {
+          frame.style.cssText = HIDDEN;
+          frame.blur();
+          window.focus();
+        }
+
+        window.addEventListener('message', function (e) {
+          var d = e && e.data;
+          if (!d || typeof d.action !== 'string') return;
+          if (d.action === 'bankmenu:passive') {
+            if (e.source === frame.contentWindow) passive();
+            return;
+          }
+          if (ACTIONS.indexOf(d.action) === -1) return;
+          send(d);
+          e.stopImmediatePropagation();
+          if (d.action === 'nui:banking:visible') {
+            if (d.data && d.data.visible) {
+              frame.style.cssText = SHOWN;
+              setTimeout(function () {
+                if (frame.contentWindow) frame.contentWindow.focus();
+              }, 0);
+            } else {
+              passive();
+            }
+          }
+        });
+      })();
+    </script>
+    <script>
+      // Fourrière : page dédiée (interface/pound/) qui remplace l'écran du bundle. Le message nui:pound:open lui est
+      // transmis et ne parvient plus au bundle (stopImmediatePropagation : ce script est enregistré avant le module
+      // React). Les callbacks NUI (pound:takeOutVehicle, nui:pound:close) n'ont pas changé.
+      (function () {
+        var ACTIONS = ['nui:pound:open', 'nui:pound:order'];  // order : formulaire de mise en fourrière (police)
+        var BASE = 'position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;padding:0;background:transparent;z-index:10012;';
+        var HIDDEN = BASE + 'display:none;pointer-events:none;';
+        var SHOWN = BASE + 'display:block;pointer-events:auto;';
+        var ready = false;
+        var pending = [];
+        var frame = document.createElement('iframe');
+        frame.id = 'pound-menu';
+        frame.src = '../pound/index.html';
+        frame.setAttribute('scrolling', 'no');
+        frame.style.cssText = HIDDEN;
+        frame.addEventListener('load', function () {
+          ready = true;
+          while (pending.length) {
+            var queued = pending.shift();
+            if (frame.contentWindow) frame.contentWindow.postMessage(queued, '*');
+          }
+        });
+        window.__nuiAppend(frame);
+        window.__uiDev.register(frame, 'pound', function () { ready = false; });
+
+        function send(d) {
+          if (ready && frame.contentWindow) frame.contentWindow.postMessage(d, '*');
+          else pending.push(d);
+        }
+        function passive() {
+          frame.style.cssText = HIDDEN;
+          frame.blur();
+          window.focus();
+        }
+
+        window.addEventListener('message', function (e) {
+          var d = e && e.data;
+          if (!d || typeof d.action !== 'string') return;
+          if (d.action === 'poundmenu:passive') {
+            if (e.source === frame.contentWindow) passive();
+            return;
+          }
+          if (d.action === 'core:branding:apply') { send(d); return; }
+          if (ACTIONS.indexOf(d.action) === -1) return;
+          send(d);
+          e.stopImmediatePropagation();
+          frame.style.cssText = SHOWN;
+          setTimeout(function () {
+            if (frame.contentWindow) frame.contentWindow.focus();
+          }, 0);
         });
       })();
     </script>

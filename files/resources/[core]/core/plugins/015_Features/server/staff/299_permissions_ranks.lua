@@ -1498,16 +1498,17 @@ local function printRoleHelp()
 end
 
 local function applyRoleAbsolute(target, roleId, role)
-    local wanted = (roleId == DEV_ROLE) and allPermissionKeys() or (role.permissions or {})
-    for key in pairs(copySet(target.permissions)) do
-        if wanted[key] ~= true then
-            target.setPermission(key, false)
-        end
-    end
-    for key in pairs(wanted) do
-        if target.permissions[key] ~= true then
-            target.setPermission(key, true)
-        end
+    -- Une seule écriture SQL : appeler setPermission pour chaque droit (232+)
+    -- déclenchait autant de MySQL.update async → erreurs oxmysql null / spam.
+    local wanted = (roleId == DEV_ROLE) and allPermissionKeys() or copySet(role.permissions)
+    target.permissions = copySet(wanted)
+    if target.globalData then target.globalData.permissions = target.permissions end
+    if target.accountId then
+        Staff29.Update("UPDATE users SET permissions = ?, role = ? WHERE id = ?", {
+            Staff29.Encode(wanted),
+            roleId,
+            target.accountId,
+        })
     end
     setTargetRole(target, roleId)
     pushGlobalData(target)

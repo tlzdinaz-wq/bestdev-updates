@@ -210,9 +210,62 @@ function VFW.Jobs.GetVehiclePlate(vehicle)
     })
 end
 
+-- Ordre de mise en fourrière (forces de l'ordre) : la page de la fourrière demande quand le propriétaire pourra
+-- récupérer le véhicule (tout de suite, à partir d'une date, ou jamais : saisi par l'État).
+local poundOrderPromise = nil
+
+RegisterNUICallback("pound:orderConfirm", function(data, cb)
+    if poundOrderPromise then
+        poundOrderPromise:resolve(type(data) == "table" and data or {})
+        poundOrderPromise = nil
+    end
+    cb("ok")
+end)
+
+RegisterNUICallback("pound:orderCancel", function(_, cb)
+    if poundOrderPromise then
+        poundOrderPromise:resolve(false)
+        poundOrderPromise = nil
+    end
+    cb("ok")
+end)
+
+--- nil : pas un policier (mise en fourrière simple) ; false : annulé ; table : { mode, releaseAt, reason }.
+local function AskPoundOrder(vehicle)
+    if not TriggerServerCallback("pound:canOrderHold") then return nil end
+
+    local plate = VFW.Math.Trim(GetVehicleNumberPlateText(vehicle))
+    local model = GetEntityModel(vehicle)
+    local modelName = string.lower(GetDisplayNameFromVehicleModel(model) or "")
+    local label = GetLabelText(GetDisplayNameFromVehicleModel(model))
+    if not label or label == "NULL" then label = modelName end
+
+    if poundOrderPromise then poundOrderPromise:resolve(false) end
+    poundOrderPromise = promise.new()
+    local current = poundOrderPromise
+
+    VFW.Nui.Focus(true, false)
+    SendNUIMessage({
+        action = "nui:pound:order",
+        data = {
+            plate = plate,
+            label = label,
+            imageFallback = modelName ~= "" and ("https://docs.fivem.net/vehicles/%s.webp"):format(modelName) or nil,
+        }
+    })
+
+    local result = Citizen.Await(current)
+    VFW.Nui.Focus(false, false)
+    return result
+end
+
 ---Set VFW.Jobs.VehicleInFourriere
 ---@param vehicle number|table Vehicle handle or object
 function VFW.Jobs.SetVehicleInFourriere(vehicle)
+    local order = AskPoundOrder(vehicle)
+    if order == false then return end
+    if not DoesEntityExist(vehicle) then return end
+
     local ped = VFW.PlayerData.ped
     local dict = "amb@world_human_clipboard@male@idle_a"
     local anim = "idle_c"
@@ -242,7 +295,7 @@ function VFW.Jobs.SetVehicleInFourriere(vehicle)
         local plate = VFW.Math.Trim(GetVehicleNumberPlateText(vehicle))
         local netId = VehToNet(vehicle)
         TriggerServerEvent("vfw:vehicle:keyTemporarly:remove", nil, plate)
-        TriggerServerEvent("vfw:mechanic:impound", plate)
+        TriggerServerEvent("vfw:mechanic:impound", plate, order)
         TriggerServerEvent("core:deletesyncItem", netId)
     end
 end

@@ -190,6 +190,8 @@ IL.RegisterCallback("core:gofast:getVehicleCategories", function(source)
             price = category.priceMin,
             priceMin = category.priceMin,
             priceMax = category.priceMax,
+            -- Pour la page Go Fast : les modèles possibles (photos) ; le tirage reste fait par le serveur.
+            models = IL.IsTable(category.models) and category.models or {},
             enabled = true,
         }
     end
@@ -228,10 +230,18 @@ IL.RegisterCallback("core:gofast:canStartMission", function(source, region)
 
     local last = playerCooldown[xPlayer.identifier]
     if last and (IL.Now() - last) < Setting("missionCooldown") then
-        return { canStart = false, reason = "Vous devez attendre avant un nouveau Go Fast" }
+        local left = math.max(1, math.ceil((Setting("missionCooldown") - (IL.Now() - last)) / 60))
+        return { canStart = false, reason = ("Vous devez attendre %d min avant un nouveau Go Fast"):format(left) }
     end
 
-    return { canStart = true, reason = nil }
+    return {
+        canStart = true,
+        reason = nil,
+        -- Affiché sur la page Go Fast.
+        deliveryTimeout = Setting("deliveryTimeout"),
+        absenceLimit = Setting("absenceLimit"),
+        regionLabel = npc.label,
+    }
 end)
 
 RegisterNetEvent("core:gofast:startMission", function(region, category)

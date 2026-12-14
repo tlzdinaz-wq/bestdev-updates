@@ -400,10 +400,13 @@ function VFW.Society.BuildPayload(name)
     local society = societies[name]
 
     if not society then
+        -- Métier sans fiche société (créé au démarrage dans `jobs` seulement) : reprendre son vrai type,
+        -- sinon le menu de modification renvoie « job » et le métier perd sa nature (police…).
+        local job = VFW.Jobs and type(name) == "string" and VFW.Jobs[name]
         return {
             name = name or "",
             label = VFW.Society.GetLabel(name),
-            type = "job",
+            type = (job and type(job.type) == "string" and job.type ~= "" and job.type) or "job",
             image = "",
             banner = "",
             address = "",

@@ -307,8 +307,13 @@ lib.callback.register('ox_doorlock:getDoors', function()
 	return doors, sounds
 end)
 
+-- Défini plus bas (section « Menu staff ») : ACE command.doorlock OU permission staff du core.
+local isBuilder
+
 RegisterNetEvent('ox_doorlock:editDoorlock', function(id, data)
-	if IsPlayerAceAllowed(source, 'command.doorlock') then
+	-- Avant : ACE seulement. Un staff du core hors group.admin ouvrait l'éditeur depuis la
+	-- Gestion, mais ses portes n'étaient jamais enregistrées, sans message.
+	if isBuilder(source) then
 		if data then
 			if not data.coords then
 				local double = data.doors
@@ -354,8 +359,18 @@ lib.addCommand('doorlock', {
 			optional = true,
 		},
 	},
-	restricted = Config.CommandPrincipal
+	-- Plus de restriction ACE seule : le staff du core n'est pas dans group.admin, et une
+	-- commande refusée par l'ACE ne répond rien (ni menu, ni erreur en F8 ou en console).
+	-- Le droit est vérifié ci-dessous : ACE command.doorlock OU permission staff du core.
+	restricted = false
 }, function(source, args)
+	if not isBuilder(source) then
+		lib.notify(source, {
+			type = 'error',
+			description = "Vous n'avez pas le droit d'utiliser /doorlock (permission staff « doorlock_builder »).",
+		})
+		return
+	end
 	TriggerClientEvent('ox_doorlock:triggeredCommand', source, args.closest)
 end)
 
@@ -379,7 +394,7 @@ local BUILDER_PERMISSIONS <const> = { 'doorlock_builder', 'doorlock', 'dev', 'ad
 ---reconnu par ses permissions : il n'est pas forcément dans group.admin.
 ---@param playerId number
 ---@return boolean
-local function isBuilder(playerId)
+isBuilder = function(playerId)
 	if IsPlayerAceAllowed(playerId, 'command.doorlock') then return true end
 
 	local player = GetPlayer and GetPlayer(playerId)

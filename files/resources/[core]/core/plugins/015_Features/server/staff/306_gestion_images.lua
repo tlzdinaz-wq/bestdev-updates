@@ -523,9 +523,10 @@ pauseRaw = function()
     for i = 1, #PAUSE_TILES do
         local id = PAUSE_TILES[i]
         out[id] = type(raw[id]) == "string" and raw[id] or ""
+        -- Cache vide ("") ne doit pas écraser une URL encore présente dans pause_menu.
         local bucket = VFW.GestionImages.Cache.pause
-        if type(bucket) == "table" and bucket[id] ~= nil then
-            out[id] = bucket[id] or ""
+        if type(bucket) == "table" and type(bucket[id]) == "string" and bucket[id] ~= "" then
+            out[id] = bucket[id]
         end
     end
     return out
@@ -555,6 +556,9 @@ local function pausePanel()
 end
 
 local function pushPauseImages(target)
+    -- Avant Variables.Loaded, GetVariable renvoie {} → on enverrait des tuiles vides
+    -- qui écrasent le client (outlines Escape après restart / réinstall).
+    if not (VFW.Variables and VFW.Variables.Loaded == true) then return end
     TriggerClientEvent("core:pausemenu:images", target or -1, pauseResolved())
 end
 
@@ -946,9 +950,11 @@ end)
 CreateThread(function()
     Wait(4000)
     applyPersistedImages()
-    pushPauseImages(-1)
+    -- pushPauseImages est déjà appelé dans applyPersistedImages une fois Loaded ;
+    -- un second push ici restait no-op tant que Loaded est faux, sinon doublon.
 end)
 
 AddEventHandler("vfw:variables:loaded", function()
     applyPersistedImages()
+    pushPauseImages(-1)
 end)

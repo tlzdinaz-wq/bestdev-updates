@@ -344,6 +344,8 @@ local function applyVehicleState(source, xPlayer, plate, state, props, action)
             UPDATE owned_vehicles SET stored = 0, pounded = 1 WHERE plate = ?
         ]], { row.plate })
     end
+    -- Le staff passe outre : une date de sortie ou une saisie de la police est levée dans les deux cas.
+    if VFW.PoundHolds then VFW.PoundHolds.Clear(row.plate) end
 
     local entity = findEntityByPlate(row.plate)
     if entity and DoesEntityExist(entity) then

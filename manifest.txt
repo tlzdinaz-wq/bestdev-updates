@@ -1,4 +1,4 @@
-#version	1.12.88	2026-12-02T00:06:36.384Z
+#version	1.12.89	2026-12-14T17:14:00.843Z
 #protected	resources/[core]/core/config/**
 #protected	resources/[core]/core/plugins/015_Features/config/**
 #protected	resources/[core]/eve_bridge/config.lua
@@ -964,13 +964,16 @@ f5c847bb43481bc64f96772c06dd0983aed4acbd64448f1a3bae908c6284ace5	7597	resources/
 485bddf6d96d1ef1520951c2266b3817dba024b82950df0b958ebcc84cddbddd	3841	resources/[core]/core/endernative/server/000_command_cooldown.lua
 520b1db607426df600da4300cd893f06b0d2382e7c8d4c126c54fe5a0b9a4746	4307	resources/[core]/core/endernative/server/001_core.lua
 f0896b9ae702fb09899528a93d69ac46d16fc229539954348fe82732ac162047	37316	resources/[core]/core/endernative/server/002_database.lua
-e70b2e4ba40ffb8ef64abd596ca66f80f108e2449ba538f62a8a3c51c90fa1f5	21004	resources/[core]/core/endernative/server/003_player.lua
+35e501457d6f417abddeb9a80c0f66406008cd6fc680926d178d03512ee4a04a	21512	resources/[core]/core/endernative/server/003_player.lua
 e877417ef8003bfc8d36b07018587c1d7a7b9ff101a71a6c2a55dc28e7b7e571	1104	resources/[core]/core/endernative/server/zzz_hydro.lua
-3184e3126e317b24cf8403698eebb98e8e8f5f66ebec5a87da7ceab53295a0bd	5022	resources/[core]/core/fxmanifest.lua
+40a34379008fdc77a240791e897611342fd04dc63149eba4938b45dc4550c672	5208	resources/[core]/core/fxmanifest.lua
 ffa052187b251f2ecb9b1e9c6c07fe20ecdc4f6395bd6755759774bb2825f004	2989	resources/[core]/core/imports.lua
 59f6b8662c6a2fe19f72a653b247bff91acb4fa27694af1fec372e6615916994	154599	resources/[core]/core/interface/ammunation/assets/index.js
 797ce181104a2ee5ec48b82bc1aa470fc929f742d15cc5df0ff2fd0e02136eed	9723	resources/[core]/core/interface/ammunation/assets/style.css
 045eddc214d2925ab244f5eff0b2865ccdcdb141d39486fd6e7f51e473509b7d	848	resources/[core]/core/interface/ammunation/index.html
+e8ce95adb43d4c49e248e69168ab74f032ccab612c9681eb8fb3b5aa45d49684	163082	resources/[core]/core/interface/bank/assets/index.js
+061d68bf4def33af09a1ce039d4bd0c6cd26405b0c7d41d7385cc62646fa68d9	18557	resources/[core]/core/interface/bank/assets/style.css
+e990d5457b16883acbee5f08cda5c622c36edcc4bafe9a59cb3e08649307dc1d	843	resources/[core]/core/interface/bank/index.html
 872b12f8612140a85db5d67eacff44ddb5dfe8ec59eb0ff47f85fdd62b6cc3a4	154219	resources/[core]/core/interface/boss-announces/assets/index.js
 9e7764d6b9f9f24db4c0fa2ebafc2a57258b15c6d6829bfb16c3cc7923094cb1	10700	resources/[core]/core/interface/boss-announces/assets/style.css
 56ce2a6d1bcf31337c21750dd1c2a1641ef43d8e97d71fb19d12b9a4da8069e4	856	resources/[core]/core/interface/boss-announces/index.html
@@ -1638,7 +1641,7 @@ c416f68bb99ddbbf1c30b4815565a077d870094483941960eb0e84d79a80214b	140262	resource
 8a337709681248cfcdddcf9ce7809e87537bf5ff32419d144ae6356f0d277796	11400	resources/[core]/core/interface/build/assets/ZonesPage-Szg65o-q.css
 4e95f4d2d4f6fae25542d348b2687693e9e38a786b6d61c58e82a0932cc2936d	51642	resources/[core]/core/interface/build/hud-panel/app.js
 ada266119f922d246de07bb18d445d41ef6acfc4b6d42348f3dad14b0f66ccf6	24503	resources/[core]/core/interface/build/hud-panel/panel.css
-68830cc45a01e8cfaca1cdd4ea4c1042f984ad45009d478b3b3c4707c84b1b74	491463	resources/[core]/core/interface/build/index.html
+90f004aed01ffda59bba709d4c92d8de9b640fe1d9d5f2445bd8322fa4f5399b	498667	resources/[core]/core/interface/build/index.html
 2ae9d97fbe20bc52ce7b6ee8b73745af7c09f070450c5aa1b5353b91b5a457f9	298543	resources/[core]/core/interface/build/mdt-apple/app.js
 97487434bb7b14b299355264e8e9bf0f8e3dcb3d12fbba76b1abe1d33b2124db	79621	resources/[core]/core/interface/build/mdt-apple/apple.css
 f06e05f92e92e3dbe6158e0e380266c82ca392f38cffdaf102c764eae3398f52	96237	resources/[core]/core/interface/build/mdt-apple/getac-frame.png
@@ -1685,6 +1688,9 @@ d57b181bcddb285369bfcbefd3fa658149f3874942afd2567db7f0071827164b	2322	resources/
 0fd07775636b1f37993464e62954b61c3b1370039563149f9db0eab21c2e2e11	3930	resources/[core]/core/interface/gestion/assets/uilayout.js
 2316d45abb0e3740f852c4fe3c3b298840ee1f7ce2c9a2343222680bd46011d1	1029026	resources/[core]/core/interface/gestion/gta-sat.jpg
 28700f754b50a79c7133d467ffe3f32e673c5af08620c9c44d5b5d308c399750	2343	resources/[core]/core/interface/gestion/index.html
+1173e9eab09b7ef07e3d80264ac57e207698d7ac81571a7a5002f194ffa4cba8	154941	resources/[core]/core/interface/gofast/assets/index.js
+ac5f7cdfa55a00fdaa3c49ef4a3aaabcde5241c391c42d99d134f6e8b3e0133a	12189	resources/[core]/core/interface/gofast/assets/style.css
+7137131079555b990fda9597fc9fa2c5a8761bc077b5e912cebc561780fe7bcf	844	resources/[core]/core/interface/gofast/index.html
 4e95f4d2d4f6fae25542d348b2687693e9e38a786b6d61c58e82a0932cc2936d	51642	resources/[core]/core/interface/hud-panel/app.js
 ada266119f922d246de07bb18d445d41ef6acfc4b6d42348f3dad14b0f66ccf6	24503	resources/[core]/core/interface/hud-panel/panel.css
 dbadd9c6378bd8a90400280cfd0889196b1010c32b05026382ea5415a7484f81	1493	resources/[core]/core/interface/hud-panel/sync-inject.js
@@ -1722,17 +1728,20 @@ dd131beebcbec3ddef45581b67d5d3876995df574fca28cdeb1d617f67f361fb	68194	resources
 cb676ba19ace6bb0c1e8e73b806d3062c8a91f721e15357da8255fe7511f0a2c	42456	resources/[core]/core/interface/pmms/script.js
 df908ab7431636693fb97d561978e162dfe2b4f83f6ff9d86ff0b53dc0ece6e8	23674	resources/[core]/core/interface/pmms/style.css
 3062ca22afbe60ff4a70fe91afa630fe528579feaf1d1017dbf6af22fb3e743a	32622	resources/[core]/core/interface/pmms/wave.js
+aa62ee61f9ac0ab5d537e524e80fe0eabc808a3134b83632b447e7de6b1a17c0	162175	resources/[core]/core/interface/pound/assets/index.js
+2ed7bc3089bfcee559c5cd453a44d4c4e2c1d2f57ca4bc69f932a4c435626985	17480	resources/[core]/core/interface/pound/assets/style.css
+f36810ac24250dbeb33f90cc3c42b794daa44c7c8bdcb4beae27f7c1d0e94aae	847	resources/[core]/core/interface/pound/index.html
 31a8046c52eac78164f63570440493c47218452ed9eac0d93cdc9e97f6869e65	157732	resources/[core]/core/interface/radio/assets/index.js
 f24d97f5445de41aea7fd56611bf3b3a700c97ae100646b9077b8baa90e413d9	9192	resources/[core]/core/interface/radio/assets/style.css
 85fc431576e28ee7fb97410e46f01ce8b1e63364b0e11bc0af337c8bc847d80e	857	resources/[core]/core/interface/radio/index.html
 85cfd2314c4f7cea33c1637c569842c7456f59d717a8df511b0ec7d8013ca5a3	94	resources/[core]/core/jobs/ambulance/client/ambulance.lua
-fdc6d3acdc02244e43799c7572ee60653b6dd6f5195f76d786d05d7f26b0a166	15141	resources/[core]/core/jobs/ambulance/server/320_jobs_common.lua
+673d585ea57af701a84f4337c293bb4dc2e234484d86cfc97171eba7f45b187c	16702	resources/[core]/core/jobs/ambulance/server/320_jobs_common.lua
 e3f9d9c4624d978f8825ea06b4b2b377dacb3f16e03bc902c38727fbe2d1d010	557	resources/[core]/core/jobs/ambulance/server/321_ambulance.lua
-22645a6857f610675d1b932b7299d9129e129982a657a5d0f06a538266091a54	39587	resources/[core]/core/jobs/concess/client/concess.lua
+b3b1f93479e9d48428d4ff8bb0ea058fa07d832860d64b5fdbbb58e98afd9bd9	39052	resources/[core]/core/jobs/concess/client/concess.lua
 64b0fbb3e930de58fe26ed129dbbc95a80a0b61003b1a09bb55be16eba1b7a66	15686	resources/[core]/core/jobs/concess/client/menu.lua
 a904578895fba7ce24fc10fa2c0ba636243a59314c6a8d983a966a42d7c9970c	23036	resources/[core]/core/jobs/concess/server/320_concess_store.lua
 60d572db159e8505fda827a6a474941cded4ecfec76a941fedf80b163a80491a	5586	resources/[core]/core/jobs/concess/server/321_concess_callbacks.lua
-3a5810495d8527d0dbbb1807781a3314861803e3905e136343226f7ea043082b	32527	resources/[core]/core/jobs/concess/server/322_concess_events.lua
+600f9ddc701c5745a1c439846fdd09a85c837dc4020a8a61e16e6f7938806345	33180	resources/[core]/core/jobs/concess/server/322_concess_events.lua
 1619666dfc5e757b2b14c6680fcc8ca13e9a6363af303b4d66b0281cdfb9e0c3	5368	resources/[core]/core/jobs/concess/server/323_concess_catalog_import.lua
 558164f160fa5b89e6c2f97ba5e38569aec0add0bcd9e505d0d0e3d03b3d3c90	3923	resources/[core]/core/jobs/concess/server/324_key_duplicates.lua
 25f72cf5b612baa5f5f4e29ed2c054d5d8522faeaf1ff558964300058e7c196e	254	resources/[core]/core/jobs/dynasty/client/dynasty.lua
@@ -1816,7 +1825,7 @@ b675c65ca50f32535189c043c708a113d35f6d8af3401a716eab22bb462d9ea3	1570	resources/
 aa8caf9bb109524dfed0eefbce27dc3141826a86e83a6108de374d252c7e1b0a	10539	resources/[core]/core/modules/garage/server/010_vehicles_core.lua
 8576c2f3af572ae7dec1cb19755202884e17325632737205b2b2a00de0881d63	10678	resources/[core]/core/modules/garage/server/020_garage_store.lua
 f1a797e381a04eef10f1691d77fc134dfed0700d7c650e0d9d7e66fa649ce789	11279	resources/[core]/core/modules/garage/server/030_garage_callbacks.lua
-8b26e63efcc458218f2a1e821bb4487be2950bc4de13a713a5e38facfe8107d4	16984	resources/[core]/core/modules/garage/server/040_garage_events.lua
+28586a4edda26f2a08b8ad33404dca1ceef3b15e166753fd832ff2b7b708bdee	17305	resources/[core]/core/modules/garage/server/040_garage_events.lua
 323dcf8c04c72d8e121de66bbc1dbb3ebcfa096bbeee157129ab118f92ced633	2585	resources/[core]/core/modules/garage/server/045_reboot_recovery.lua
 6f75859e4d8bd675c757ea1ec9a1627cca1477a0499e3e8a54c9aa297282cc48	4776	resources/[core]/core/modules/garage/server/050_vehicle_keys.lua
 9122f7faa2836d22ba9ae27999c5695a891f4e28269f502b0874cd849da08cc3	18424	resources/[core]/core/modules/gps_mission/client/cl_gps_mission.lua
@@ -1839,9 +1848,10 @@ c7edac6736bbe2242f849f6c4100d80590dfeb93d27d22b4d3b90a2e60c65bef	1644	resources/
 db2b0db55692fa217e73526f8e2f3a0774e4c88fd86cf825b7e76dd6b000ab57	987	resources/[core]/core/modules/polyZone/client/submodules/cl_polyzone.lua
 630007642e8d7ea67a15e4212152d1f5328e302eed53700c0db1b9ccc6163cac	2727	resources/[core]/core/modules/polyZone/client/submodules/cl_utils.lua
 2b6726ecd5f65b93b91354d33b6f81e6acc6c6ff0fb2b0980532d1e609d8dd8c	3464	resources/[core]/core/modules/polyZone/server/240_polyzone.lua
-bce2d83b3c33cce80e63fbd91f6395023fb8354e935bb7798c26fd3aef5d1c49	6872	resources/[core]/core/modules/pound/client/main.lua
+c8a8d0347696862fdfdf67b977958e181ab88d3748429a171fec3dd91b17c7c2	7633	resources/[core]/core/modules/pound/client/main.lua
 d53b3d636995385c1ba330c9012c0e664b018b1519df87c11f10d2c6a3522097	5515	resources/[core]/core/modules/pound/server/010_pound_store.lua
-d7956cde66bdae1b3a75667964a6bf79c58ecc5e85dda6646ddeaf815539960a	7972	resources/[core]/core/modules/pound/server/020_pound_events.lua
+dc259da5ec64ff0e7cdadaa688d1b3d8c3225c8c5f30364e655121c575a85c34	6692	resources/[core]/core/modules/pound/server/015_pound_holds.lua
+e7bbab5b681c73f6b09af20b021aeb56f4571836258011088816343ce21e8f00	8682	resources/[core]/core/modules/pound/server/020_pound_events.lua
 cba863d956eb366801fadcbd8eee3304527ce671131c4e672ecbab53278231f6	11886	resources/[core]/core/modules/screenPed/client/screenPed.lua
 b1bce1517ae88df09061117b06cfbdd62d20c82f60ba652c64e7e071d8d5829e	1997	resources/[core]/core/modules/sirens/audio/data/clem_sirens.dat54.rel
 b56f83cc692f54df3e83257b13dbfd38f83c32e83739aae494fa086dcb06c594	2646888	resources/[core]/core/modules/sirens/audio/dlc_clem/clem.awc
@@ -1882,8 +1892,8 @@ e2aba32a6a84372a06dbd5ae39fb55262c92c4dab8ee8aee5970de70746403e0	2900	resources/
 00d236184ddb51cb68d6374d809383763bef7590059648f7b19b577f2f577709	2892	resources/[core]/core/modules/society/client/management.lua
 f06cb1421d007acd8636ec94196a410c5d7d5c5be7bcf9a4bb055531f53ae9a5	66813	resources/[core]/core/modules/society/client/menu.lua
 8717b96a2a976bfcb3b4bcf6615c0024614aa3563bd594cc6e5901f04b30a934	1782	resources/[core]/core/modules/society/client/storage.lua
-00136ab6512009eaf098d98d4af59f8668426845c3fafc8ec9e40d730830ae11	17366	resources/[core]/core/modules/society/server/220_society_store.lua
-c9d6f3d59113d620f2fee4412a2d621b5373250ae4e3e788b5fc94e68d32e652	15926	resources/[core]/core/modules/society/server/221_society_events.lua
+5ef07963ebcc0edbd413795e87ebf3fd321835bc225b04103daf112f0f61f5e2	17726	resources/[core]/core/modules/society/server/220_society_store.lua
+0c500ee21d0a71b59111ac77395d7964b9431a9344dc7153289d3ad963be05ef	16516	resources/[core]/core/modules/society/server/221_society_events.lua
 5eeaa137d604eca6b81a0918af123eedf7f0ecfa41951d02c3d36c1b413b8212	13338	resources/[core]/core/modules/society/server/222_society_callbacks.lua
 6191455742c28c52c1334202c6024ed1b20cdbe50fdaf031ecab939fe7233998	1871	resources/[core]/core/modules/society/server/223_society_doorbell.lua
 529741d5b2c8e2aed5ec12cdbc9550859c4175dfb9256e6e2199e715f7587b0e	3204	resources/[core]/core/modules/society/server/224_society_craft.lua
@@ -2105,7 +2115,7 @@ c35c96edfeeb3cf8eb2e3c2c55884d8116db9db1339a31665a95d5f574a4ca8e	31879	resources
 7bd8fa11642c46bc931b60e4c34e98a297d46a94e405a096bf60bdcfac15e07f	7984	resources/[core]/core/plugins/000_framework/server/027_staff_commands.lua
 1691642f9e209498b62e571d2a7c755000253cbd7cbfbe02f3c7fc5bcbf41c1b	9989	resources/[core]/core/plugins/000_framework/server/027_ui_layout.lua
 057c9ee0d9796e3cfe4764a8e82dc9358dfacbd1aa2c2dbd4218e01e93ae48f9	3721	resources/[core]/core/plugins/000_framework/server/028_misc_events.lua
-71ce7a928175242f76eb24ceffffe66a9a3268a8e8c7cd5d173871644fadaf62	9222	resources/[core]/core/plugins/000_framework/shared/001_main.lua
+52156c51d1b12c99a024c7e4aadf95bb12f7e757c5a206d45ac834c9afac6b02	9806	resources/[core]/core/plugins/000_framework/shared/001_main.lua
 43813194e5a40976f6f698354084f79f89fd6be8c9e78530eb086c3af626342a	47557	resources/[core]/core/plugins/000_framework/shared/002_peds.lua
 2f773def7fa29d9ddbed886f45c270dae1c079bc8e2ec060b782353e5bac32fb	17164	resources/[core]/core/plugins/000_framework/shared/003_skinchanger.lua
 02aaec046942ce609c6263b24372f87a4bfa2fe14253d2ac9da14998688e7a54	92602	resources/[core]/core/plugins/000_framework/shared/004_weapons.lua
@@ -2121,7 +2131,7 @@ b2cfcf8e3eb67a03c945037c3845bcbce080482ea2fa261cccd98654d58193d8	7576	resources/
 50a9e55af501bb26e05e52385d37d7ed8aa8076d002d0bfc142ae5afbc938fe3	545	resources/[core]/core/plugins/000_framework/shared/012_iid.lua
 25981bd5c0add7bd2033e417602e37187f54302385c97ff0c031d4b6e1f92b01	3337	resources/[core]/core/plugins/000_framework/shared/013_net.lua
 0ccd1c6c09270a5cc8164d38b4ece3a2d4094892b3d5205ed63231f786a0845f	4917	resources/[core]/core/plugins/000_framework/shared/014_netentity.lua
-16c4a0a9dbb5f106e4c11194ea16bc690ad774c613122ad4ccc2704de441d4a1	32837	resources/[core]/core/plugins/015_Banking/client/banking.lua
+889e8418ab663c75ab711ac5581fd88f591428c890b507d53aa22e16209c3fc1	32929	resources/[core]/core/plugins/015_Banking/client/banking.lua
 2178a8d3ccf88c79b876e80d192466e726be721a2c75d29e0acbb0f0f2a98511	19280	resources/[core]/core/plugins/015_Banking/server/310_bank_core.lua
 6a2089b36ec9508f4bffcf1f574a8be7799b2141018390f2f454b8552f98907e	10213	resources/[core]/core/plugins/015_Banking/server/311_bank_callbacks.lua
 cc733415f7eca5a447cea12b8ccf2b0f7db237e7301c895204fe24c918ba29ab	4307	resources/[core]/core/plugins/015_Features/client/afk/leaderboardPed.lua
@@ -2144,7 +2154,7 @@ a6bce3209381d968c39e8aa42c85702ab2e53328854ad56eaafdecb0eec51f35	2436	resources/
 5e7d5295011ebb05da98e93dad2902490b9b10b3cc7964bc61058680576d7b7a	2017	resources/[core]/core/plugins/015_Features/client/bike.lua
 3e768eeedbc1ca2298322551d1473b4efd0d64b45b2e6f95656a61749ccc6b9e	6108	resources/[core]/core/plugins/015_Features/client/binoculars.lua
 7ca86563e0de6337ca3c3962d31f19da6346830b3b8adb22972ac23702c4388f	101230	resources/[core]/core/plugins/015_Features/client/boombox.lua
-d2f1a9a52a7004fc522a097637173a7b97c526d7f7a34e2ee4752267d126b6ec	40517	resources/[core]/core/plugins/015_Features/client/boss/000_bossPanelModule.lua
+014c4772d1f116c12d7a774a6dc38c8cc47602397f075b0b656e92cf214f8487	41302	resources/[core]/core/plugins/015_Features/client/boss/000_bossPanelModule.lua
 b6fc671a9adf3f94996032a4fd6cb7db72b3732afb9346816d54b298ad3cc776	5090	resources/[core]/core/plugins/015_Features/client/boss/contract.lua
 c037ce5f440d1591d9d3c00bfcecf5a95ba31bb62417d600321e852cd6590f26	11303	resources/[core]/core/plugins/015_Features/client/carry.lua
 b5bbc8e4fe88241567b7ea260357a6330f4ccf898aad68dbc3967c4098cb96ab	2276	resources/[core]/core/plugins/015_Features/client/cayo_island.lua
@@ -2230,7 +2240,7 @@ e690540d1eb465f2df0184decaa2ad2607591fbc4a5785efec14fc95a7be7fb8	2640	resources/
 da8f32ccce5ce4e3816b4339237ad296e603f8a305f50c1903fa9833d9e71ce6	10241	resources/[core]/core/plugins/015_Features/client/jobs/equipment/cl_equipment.lua
 c2083b014482a548ded00db9771141890d671b80db707db90406b63116bd8d88	9455	resources/[core]/core/plugins/015_Features/client/jobs/factions/alert.lua
 393e211f75dd0e0c857a182dbcb1a8218dc1f4bd8aff966299ae476e9bce1ec8	9664	resources/[core]/core/plugins/015_Features/client/jobs/factions/bracelet.lua
-78f785cd316e6ef9bf2c4a3fe171ebbc0233cf03e15d5fc030069e9d49126064	12849	resources/[core]/core/plugins/015_Features/client/jobs/factions/contextmenu.lua
+1ac2afcc327b072262b8cd70381bbbcb3cd5f7d5b143cbddda3219ae25a82727	14780	resources/[core]/core/plugins/015_Features/client/jobs/factions/contextmenu.lua
 75882fd59b90503d217b17b5404031bd785942c4f39e11b9553963fa36ee5fdf	680	resources/[core]/core/plugins/015_Features/client/jobs/factions/dispatch.lua
 888f4089a3d25bff4d5393a139a3bf7ec825bd77cad03895636d3f18a8eeab07	7582	resources/[core]/core/plugins/015_Features/client/jobs/factions/douille.lua
 fe00514618c836cd45c3eb3c057b669d0fff3ba75a035b9251cb41f1f7fc8f60	2370	resources/[core]/core/plugins/015_Features/client/jobs/factions/health_revive.lua
@@ -2345,7 +2355,7 @@ ed5ae6ec2decf93024c702888346783f0f859741b4391ace672e838f54e87db6	57296	resources
 5d0ebef9a927bbd33a1e305acf6f969ec4909e84cfc1f7dde161b72de9bc3b3d	37854	resources/[core]/core/plugins/015_Features/client/paidshop/CPaidShop.lua
 ddfc4fb16a3917641e27d364bce040e08f9d7fa342c199b3db2093c84d8c1c21	5460	resources/[core]/core/plugins/015_Features/client/paidshop/CPedShop.lua
 52e015c08a0e851a4c6027d84f8273a16605b55927b0e6aacab4b6f653918055	12742	resources/[core]/core/plugins/015_Features/client/paidshop/CVehicleScreenshotDebug.lua
-fa8e687c7c5cb837929d361fc2089179db974d5928c83c5525a3a0402db1f79f	8095	resources/[core]/core/plugins/015_Features/client/pausemenu.lua
+a7e796887385f3d11bfc50bc210b18efbff7bae20f5ee5638cc39097771a192a	8287	resources/[core]/core/plugins/015_Features/client/pausemenu.lua
 2fb8e2064cbb9d5f3bab9b1317c39a46678491435ae55094af2294699d4c64c0	3454	resources/[core]/core/plugins/015_Features/client/pedscale/CPedScale.lua
 a3c31f8038c69895c3a63fa531a5e7efd571bfa313c95fe8208cc59706d803e9	4292	resources/[core]/core/plugins/015_Features/client/phone.lua
 645ed27efeb57b6e7fece6492bbe7bfe741dd4470182cddd0a0effaa8ad3e440	5728	resources/[core]/core/plugins/015_Features/client/player_eco_hud.lua
@@ -2431,7 +2441,7 @@ ed637e92179609a30599eb0d9b26444571d09f249263d3455f665804321fb338	32489	resources
 80b8370d583429e9a115a34a3b658b948f53797c9bb35645993616a2c055daea	31600	resources/[core]/core/plugins/015_Features/client/staff/menu/builderBurgerShotDelivery.lua
 fc9a917faf8f888ff1128f00640a288eb1da1cf2a60aaefe1d73ef61b9281046	30728	resources/[core]/core/plugins/015_Features/client/staff/menu/builderChairs.lua
 d5828c4bc21c8839970f0a1b0085c559c8e6d301811026de4524c4929479d331	12274	resources/[core]/core/plugins/015_Features/client/staff/menu/builderClothesBlacklist.lua
-03efe35c8330c8e4d931332fc0ce0b15c07e9b73ea6a08b231ed4c0269ef036b	36894	resources/[core]/core/plugins/015_Features/client/staff/menu/builderConcess.lua
+c095ad08e8b5624aff2eea6f5cd218e7c0d36de91d7e27d2ca8336078b0be8ba	36796	resources/[core]/core/plugins/015_Features/client/staff/menu/builderConcess.lua
 e81127cb0966fdc528c9e4c28f6f35e582f6fe60d288332189168f39fdf3f305	18734	resources/[core]/core/plugins/015_Features/client/staff/menu/builderCustomPrices.lua
 6cebeb1c0db00b0a2785e1446b57cca95418797c2caffd59070aa16bd0623df8	4766	resources/[core]/core/plugins/015_Features/client/staff/menu/builderDeletedProperties.lua
 e3780f29f4ff5ebd5a63115bf4843a6252eaca736821ade0c691dc5b5bd42b72	8165	resources/[core]/core/plugins/015_Features/client/staff/menu/builderDriveby.lua
@@ -2575,7 +2585,7 @@ b71c64d1c3b8dce923254cc4a1aec31dc3c40ec855e00937beab8a30807fab93	2626	resources/
 92b404e48e88d6ae69703ad0d517c0e8211b2a79458558acdf5d4259354e3b5d	21690	resources/[core]/core/plugins/015_Features/client/staff/menu/vehicle_extra.lua
 93d5b126d621a0e7b615a7cb16f722f65f20bb2adaa4f2eda21ab0b3e4387fd9	5026	resources/[core]/core/plugins/015_Features/client/staff/menu/vehicle_label_override.lua
 ca92ce357f87346036910826c2c082675f59ff41a6a48bb29a3ad59869a37528	23627	resources/[core]/core/plugins/015_Features/client/staff/menu/vehicle_management.lua
-d87c32727c0f26ed777920c2f7bc53142600ad623e392a5b4d8880edbfa36bcc	10111	resources/[core]/core/plugins/015_Features/client/staff/menu/vehicle_tuning_builder.lua
+7a3caeabd59fb853c33c4ea03ab9380bba86b01d9f91daef3968fc350504a708	10557	resources/[core]/core/plugins/015_Features/client/staff/menu/vehicle_tuning_builder.lua
 7866462f6ff2e1b461e972a42c1b0e47472dee75c7dbb3367f672d4f39b2ee8a	22285	resources/[core]/core/plugins/015_Features/client/staff/menu/vehicleRental.lua
 c897e02f7e264c425d8a6613133f0c9e63f10170f9d9b8bc8348a731f78bba88	22667	resources/[core]/core/plugins/015_Features/client/staff/menu/vehs.lua
 d2f4da74f970d1e44855daacb3889b7fa3436b42c60570e107daf2644ff8802b	10745	resources/[core]/core/plugins/015_Features/client/staff/menu/video_management.lua
@@ -2684,7 +2694,7 @@ d01a2269698a24cd31fce89412a8b8a49d862201546f9e95ee89513e9af3c6a3	29269	resources
 6f667632bf021de3d08b332945d059ea3b8149840ffd81de4b13200c09f9e63f	10113	resources/[core]/core/plugins/015_Features/fl_illegal/client/firework/cl_firework_shop.lua
 1cd593c3c5834f09673884b801ee2ff264abd793a8d07756a082bcbbd1479252	14950	resources/[core]/core/plugins/015_Features/fl_illegal/client/fleeca/cl_fleeca_drilling.lua
 bc2fd3fe3bcbb5fb1824f90b924af8ac35ddce81f711cf056207324e78e99e87	39964	resources/[core]/core/plugins/015_Features/fl_illegal/client/fleeca/cl_fleeca.lua
-eff757da1df91a0f8cfd9c82f39594e4aee875c511bdd21cdb4c24cf308c7717	33784	resources/[core]/core/plugins/015_Features/fl_illegal/client/gofast/cl_gofast.lua
+f3713097cabae0f7365290224e2be0070d99e998902fe63f54afe7d26401dba3	34309	resources/[core]/core/plugins/015_Features/fl_illegal/client/gofast/cl_gofast.lua
 9722da720b32a7501075f7929be37e7f71acead7d646c3909f506c9f9bdfdeeb	7840	resources/[core]/core/plugins/015_Features/fl_illegal/client/hacking/cl_hacking.lua
 ccea88a5a3517f6b3cd8ffe3efea1add40c1201a335d9059acae0ff2df78d4b3	18047	resources/[core]/core/plugins/015_Features/fl_illegal/client/harvesting/cl_harvest_dynamic.lua
 5838698a52fbf24b4457c625be8e2d24911150c30bbddd72b4244e27364075e6	8826	resources/[core]/core/plugins/015_Features/fl_illegal/client/harvesting/cl_harvesting_spots.lua
@@ -2711,7 +2721,7 @@ c2df70a34c6fb347831b06dc67759dd02e7ade095c00eeb26a852ce65ea5a1f9	26960	resources
 f0ccf5bc9ee41f8f419f4ce76da9789b539b514bc7f51f1a2efb344edd68e221	6880	resources/[core]/core/plugins/015_Features/fl_illegal/server/26_080_faction_menu.lua
 f55a5ff8eea4ae9f2675984276229035e134883ee14bd2e3d6c6554057ca8fc1	13780	resources/[core]/core/plugins/015_Features/fl_illegal/server/26_090_firework.lua
 ff3d35366fee7f830bd26fa3e91390f7044f6c3667d895b1ebfed162f0fd017a	23931	resources/[core]/core/plugins/015_Features/fl_illegal/server/26_100_fleeca.lua
-2206683fc82443047c5e03b60b0512616262d4e71757a96583d352f89dbbc637	27855	resources/[core]/core/plugins/015_Features/fl_illegal/server/26_110_gofast.lua
+6596d9851701d7cb5ca17216859dd1dbf32f84a6eb7cb84684665e243564251c	28358	resources/[core]/core/plugins/015_Features/fl_illegal/server/26_110_gofast.lua
 d379064ede1e2297d1026753d2cd2692711d6087a1e96c23a926b8684cb08373	10433	resources/[core]/core/plugins/015_Features/fl_illegal/server/26_120_jewelry.lua
 e6d854e0a11413e0b651ae82a798e72a34631a04eecbc69eed6be33cba592442	24415	resources/[core]/core/plugins/015_Features/fl_illegal/server/26_130_pacific.lua
 c2140c5d37eded91281f9a5f77390c5b150cba1bed4ab87a9cb473f726a7b5b9	33852	resources/[core]/core/plugins/015_Features/fl_illegal/server/26_140_supermarket.lua
@@ -2814,7 +2824,7 @@ c28d71e40ac3c31ec345c137158fb65c72561ef8aae35c0f56ac605fe8bb2c51	8973	resources/
 03bfd5e1244fb57459a64c07a5da3f4edd30d59bb765ca90179ca3d2d13fcd72	14946	resources/[core]/core/plugins/015_Features/server/inventory/25_06_clothes.lua
 1e7cbaef1179c4e1e7a9d7f78e648c18a4eb25920c5ed02cd5c1409865fcbad1	14679	resources/[core]/core/plugins/015_Features/server/inventory/25_07_weapons.lua
 d00ebc9f216ed856101480d657d29cdb59592a68191293ff0177229f6f91edd6	9687	resources/[core]/core/plugins/015_Features/server/inventory/25_08_items.lua
-d7dbc6dbbc582b85baf50743a21571ab97128c3e1c549c79d2fb004b3c21bfbb	21984	resources/[core]/core/plugins/015_Features/server/inventory/25_09_chestbuilder.lua
+f8c592d2e83a0c2c1564605e96d38a9bde9384549f6e495a32a41662e2013a4b	22560	resources/[core]/core/plugins/015_Features/server/inventory/25_09_chestbuilder.lua
 d96e04e50fae4022a25da7c48687fc0543b8562504cecccb0b1588d863239d88	7568	resources/[core]/core/plugins/015_Features/server/inventory/25_09_scratchcard_admin.lua
 4d4ad2f0b23041779763d878ab7404bb3ea5eb0f7201923b5d7c79674fb227d7	5509	resources/[core]/core/plugins/015_Features/server/inventory/25_10_chesthistory.lua
 bb2203c9b35616fcf2feca170e9407651c6159fc82e27f2a79472004f554f410	14407	resources/[core]/core/plugins/015_Features/server/inventory/25_11_deposit.lua
@@ -2858,12 +2868,12 @@ aa3293c24a585a317b025e97b5073c66efa31b014adb8b6727deba88d2d2aef1	10875	resources
 6e7d45847afacae63ff549bd5cb1b1bef08158fd386d7384e26ce704c59ed0b2	15945	resources/[core]/core/plugins/015_Features/server/misc_b/34_09_rockford_scam.lua
 c0a6b073f86f73303f44bf944b8e88c281535f7da6ec0f40e014d5f90bbdab66	2610	resources/[core]/core/plugins/015_Features/server/misc_b/34_10_map_tiles.lua
 dd73e775f4b2c26c757342d2621f59804aa061a9bc20e972e6a868f8e507856b	1401	resources/[core]/core/plugins/015_Features/server/misc_b/34_10_usable_items.lua
-da6dbed4baa425f3990160598afdd02b368ff7cbc872d4a1fc672b1f1b460cc6	64513	resources/[core]/core/plugins/015_Features/server/misc_b/34_11_jobs_common.lua
+76b739b0206d0db9c4984176bef06252d35127b9e9abe067096610d8b838337e	70769	resources/[core]/core/plugins/015_Features/server/misc_b/34_11_jobs_common.lua
 eff655bce4687f6be58131b02f497bb6d40f66e9f0e41c3aa50d75598b290152	17490	resources/[core]/core/plugins/015_Features/server/misc_b/34_12_jobs_armory_builder.lua
 2a60afc2d536367e60ce4a6a959781540e1dbf0f32c0ecec9c52569cd21391ac	11492	resources/[core]/core/plugins/015_Features/server/misc_b/34_12_restaurant_stations.lua
 b978af032d52713caebddff79c540290f2b166fa75ec6ccc52f02f5916314389	13887	resources/[core]/core/plugins/015_Features/server/misc_b/34_12_restaurants_builder.lua
 ba4ecdd78996ef3ac8682ece074e8986830735f6256111631fed09b8e0c537a9	27995	resources/[core]/core/plugins/015_Features/server/misc_b/34_12_restaurants.lua
-d45e1f2dd4783583c9a3e82ceab9035216d88f2e5ada607028f7773d376f0f1c	131713	resources/[core]/core/plugins/015_Features/server/misc_b/34_13_police.lua
+7ac66d1d3ed15d9c4233edf5900a45068a34ffd6895a35b121298244e2956620	132141	resources/[core]/core/plugins/015_Features/server/misc_b/34_13_police.lua
 68004aec1618d6c78f52b0ed76d255d8e941bd7022f912ae2e802ce9750f924a	43766	resources/[core]/core/plugins/015_Features/server/misc_b/34_14_gouvernement.lua
 4bd8e8302f1bd6b1fbe09cca0f5ca7629f58d5e70adfaaad42e0a3c0954ba36a	4418	resources/[core]/core/plugins/015_Features/server/misc_b/34_14_radio911.lua
 64bd561d0acef50af78352296ea33af660cede3f2ae474532a6d620131bd241b	19430	resources/[core]/core/plugins/015_Features/server/misc_b/34_15_media.lua
@@ -2898,7 +2908,7 @@ fc762fa7e607a3e3c0702d13616f1aea584eadf1f00218e41a2e7424e8630a9e	5446	resources/
 6741338d198377f5688acb4d3a817480ef99a89b55d1deb090df6b7105d894d3	2899	resources/[core]/core/plugins/015_Features/server/property/2811_items.lua
 24112a140c97f8bc834a422f0bfb5879e496e2774609b1cc28218c033eaf5802	7140	resources/[core]/core/plugins/015_Features/server/property/2812_dynasty_agent.lua
 be7dfb8f5e36eeac676eae6503eca5003b39ff8155b5f011b4674d61cc395fd2	14268	resources/[core]/core/plugins/015_Features/server/staff/290_permissions.lua
-e34619318541675c83ae62036855b03be8c4c6d7a8e66ea03efa57c8efa7cd68	42603	resources/[core]/core/plugins/015_Features/server/staff/291_boss.lua
+d85931037afa19924009476fa2264a93f6b7dc78693fbdf51f2044b89377c470	44015	resources/[core]/core/plugins/015_Features/server/staff/291_boss.lua
 bf48b5327170f35b39a3f71fe6b1601f98f8203c056833b0802d095c72d0d4c2	2725	resources/[core]/core/plugins/015_Features/server/staff/292_faction_points.lua
 ab3d4d7d663d7cb4f2e8813adaed7fe035669f0f438a79c82022107029ea99a8	30584	resources/[core]/core/plugins/015_Features/server/staff/292_factions.lua
 ecd4f8747ad161f44295ffb66c0f1dfde80d84a80305d922ea1559a4640b6de9	4040	resources/[core]/core/plugins/015_Features/server/staff/293_mairie_mba.lua
@@ -2909,10 +2919,10 @@ c77fe48a96610981bf0a9bfbf397db9b3871a9a0a7d48ee840740da4ddc4c335	19187	resources
 ad39aed9c44519aa27f19524170ddad21496526d61ce4adae36c5b7b3512daec	9875	resources/[core]/core/plugins/015_Features/server/staff/297_vip_admin.lua
 e6fde120cce7e21a3181725db2b29aceea48ea6e8fd61dd5ff10d49c13690c1d	19691	resources/[core]/core/plugins/015_Features/server/staff/298_sams_builders.lua
 0201bd0acdd3c8ca7d49cafa5cab508c641f20bcd6036afafc24135b6604bc7e	62186	resources/[core]/core/plugins/015_Features/server/staff/298_sanctions.lua
-19f42681609ae5cdc903822825e5beec93c75df8b9491d583cebf1f8f56d3353	55539	resources/[core]/core/plugins/015_Features/server/staff/299_permissions_ranks.lua
+0f8db223a308c184c645ce5daf9d2697ec01f36f4498a2027e3cc278fb048ac2	55748	resources/[core]/core/plugins/015_Features/server/staff/299_permissions_ranks.lua
 c67205066d95270c0834934a21a20322d851cdaac3f3ff2de90795b887de0d31	13772	resources/[core]/core/plugins/015_Features/server/staff/299_sams_field.lua
 a1efe058bf016d6a0cde07a2dc1ce3201131c355269b3526ead095c8697b0756	29461	resources/[core]/core/plugins/015_Features/server/staff/300_tools_world.lua
-1d0483bd5df10a7af99cdac80b42ed4fc3974662a699793728d0a22d86f95214	56508	resources/[core]/core/plugins/015_Features/server/staff/301_vehicles.lua
+5de01b17ee739fdda6b865fb47882be477cbab6df3e47015f3db5311ffcf0c51	56677	resources/[core]/core/plugins/015_Features/server/staff/301_vehicles.lua
 7ca4ba60b189bfbaf0bbf8e82a59126f4b2415372df2883d0a0d77d776449154	31142	resources/[core]/core/plugins/015_Features/server/staff/302_items.lua
 c841956b49c7635cee976496391c19df2b51d8d1005e024f473b6fd1114e29f8	1870	resources/[core]/core/plugins/015_Features/server/staff/302_player_control.lua
 f07596fd87da84b0dbb1994145dc6a02cb8b709c4d7d36ad6876dac1ca5d0b1d	3895	resources/[core]/core/plugins/015_Features/server/staff/302_spectate.lua
@@ -2922,7 +2932,7 @@ fccb58b724e2e4e381408719fb353fcf2179daca28d1cde566cfe858e18ec5db	36608	resources
 86b87d445976e36e0401538274b5978ef7e23bd52415179cefa31c6a3360b0ac	16707	resources/[core]/core/plugins/015_Features/server/staff/305_elections.lua
 38fcefdeb9f63863ac6bda3e4b3a60073c1f8f4815ab363d6b21bd43ea22239a	10027	resources/[core]/core/plugins/015_Features/server/staff/305_gestion_faction_garages.lua
 238283b990783d2fb2f00d28817a763f744fc32663c3b1a5346630b094275b66	39898	resources/[core]/core/plugins/015_Features/server/staff/306_dev_tools.lua
-f8c0af9298d34f49d60e59cbbdfd8d4c92454e44b0889a6b750739b0cf08cc93	35546	resources/[core]/core/plugins/015_Features/server/staff/306_gestion_images.lua
+b6e4df09cf36b2cfdd883939041664db2b614d742164a4532af24cdd243257b0	36071	resources/[core]/core/plugins/015_Features/server/staff/306_gestion_images.lua
 b56194a470df92a6ab6e22787483f32e7b08c25dc1a01e5cfaeb365d46450042	9029	resources/[core]/core/plugins/015_Features/server/staff/307_gestion_notifs.lua
 464ddef3629f5e9231592268aabd6977ce6e9586f3361bc349c7a044af983b52	23001	resources/[core]/core/plugins/015_Features/server/staff/307_spacemarket_admin.lua
 139cf8d3becf8439f0db0797b0da1e93c0dff3f8f1cd9323d11fdb5c0b8c9b95	1693	resources/[core]/core/plugins/015_Features/server/staff/308_context_staff.lua
@@ -2933,13 +2943,14 @@ e440a346b10669cbf1b4619ffce9545426d3b23b3447b1e8e5fd2a59785dd528	4357	resources/
 ab022babd6bd00fa2712944e09bf914f7c3efdba592354c98be6d51a27710078	3641	resources/[core]/core/plugins/015_Features/server/staff/315_permission_labels.lua
 08bb13ef08e29cd318eb769446cdd1ee3cb6eb9c012b9e73dabdbbb180b19e13	9276	resources/[core]/core/plugins/015_Features/server/staff/316_pnj_builder.lua
 c33eaa36a02e45399e90bd73f17c68d2914383f6988edb7ab5c5af98116686c7	1935	resources/[core]/core/plugins/015_Features/server/staff/317_traffic_zones.lua
-b10216e6e6c99967d58fc89095e0d0595a6f8a2d9f1b73b347c3e68457d87efe	5281	resources/[core]/core/plugins/015_Features/server/staff/318_dv_command.lua
+a168a4dd5912c393aba0b05539b5671f7c5fef59e8d52cdbe4196860742e3821	5356	resources/[core]/core/plugins/015_Features/server/staff/318_dv_command.lua
 955450423a920c123972c7adbaf035b19b74eebb9e3b67e53e6f35067e17a0f3	5229	resources/[core]/core/plugins/015_Features/server/staff/318_gestion_charcreator.lua
 72ff7b1b2a1a7035bf98c7afb4b7cd510f3bf99e92691ad1ffe2fae2656ae08f	10904	resources/[core]/core/plugins/015_Features/server/staff/319_safe_zones.lua
 8cc91cfa0faf04967768cdd01d3b7dd39c2206a65c0db7609f6570add24c40e7	8923	resources/[core]/core/plugins/015_Features/server/staff/320_chair_config.lua
 d2cf0625a2460e646688e177bedd21ac9a1bb1fc7dba5740e75cc6c9613443b5	24775	resources/[core]/core/plugins/015_Features/server/staff/321_buildings_access.lua
 a686aceb21b23646371639276a2189fff0ae1586745a9eb81def5b771aad2849	6063	resources/[core]/core/plugins/015_Features/server/staff/322_vehicle_images.lua
 0364a1b0d4aa07098a74d733747987e566157fa142370fe2d2373c2505cd7a58	5697	resources/[core]/core/plugins/015_Features/server/staff/323_addon_vehicles.lua
+669085941df8fc518e76d51a61252e6d97dc6b5dd4a1ecabd91e9ca4f9bfde16	10094	resources/[core]/core/plugins/015_Features/server/staff/325_vehicle_tuning_points.lua
 7ea1af3a66dcd5dcb7608213558cd7ebe785bace97ab683e08e550e49ccd89cf	3956	resources/[core]/core/plugins/015_Features/server/vehicle_lock.lua
 68030adc82a88c0a8be3208eb83597a7d1e60f0319e1d63153148f1c4073d74d	1682	resources/[core]/core/plugins/015_Features/server/vehicle/26_200_sirens.lua
 9b7068d4c269b7cd3954111607ff16c8eb9b9ded67e3596cf3f3b3f0b0138fc9	17085	resources/[core]/core/plugins/015_Features/server/zombie/sv_zombie.lua
@@ -3428,7 +3439,7 @@ febbb8c438ee801b4e5225da2ac7003642b6aed593ca6f59d97ea77e4d6b9d38	761	resources/[
 083c07b004c1fb43baff8caae9d34d1eec01a4cf4813d3b9c13f58837312ddb6	415	resources/[standalone]/ox_doorlock/server/framework/ox_core.lua
 7716228d07e5aa3cd12c0696b671e11345c45ff771d9719c6bdb9bf15e15bcc7	310	resources/[standalone]/ox_doorlock/server/framework/qbx_core.lua
 675288d35461dc7a152e5dc657d9023d942e1109acc4bdb37e65ef41b24f9a3c	5323	resources/[standalone]/ox_doorlock/server/framework/vfw.lua
-216d454a8d1bed82fb018524f3713548064bea1166381c12cecbd8c33d35f7bc	14109	resources/[standalone]/ox_doorlock/server/main.lua
+240ee0e53d51c925819d3ebbbaa4a89311c47911fd5bc04762d18584346b1358	14809	resources/[standalone]/ox_doorlock/server/main.lua
 271b2920dfbea8d08256de4e74e5a081c1a70435ada9ea1737e1f3b7c6cdf884	1099	resources/[standalone]/ox_doorlock/server/utils.lua
 c2f8f10a3e43f22f9700bf03c1b852501db89e06c16e98373226d73352194cb8	7976	resources/[standalone]/ox_doorlock/sql/community_mrpd.sql
 52f30809dd8a08cbb4e10c0c9c91d0f8c5c70a049585b9cff46adeac0d3768dc	3064	resources/[standalone]/ox_doorlock/sql/default.sql
@@ -3655,7 +3666,7 @@ de202b94ef15e6a544f8626ee1f34da1f0df0ce210545fd17f4eb3b3fd5f9d07	312	resources/[
 50cb9f18b1c7115799ae456f0d0038840278b49ea520b5549d468ec76c248fb9	90	resources/[standalone]/pma-voice/voice-ui/src/main.js
 0538206c6ab63776e74a3bf132484382b3eb5d86f3930ca462d84f833db6d2b5	126	resources/[standalone]/pma-voice/voice-ui/vue.config.js
 26d2919e014de610d15859b5b065874ae327727354cc2fc0a3a4b410ac694f7f	15280	resources/[standalone]/ptelevision/client.lua
-a0420a763c1d84859d0c7382a78dd0a01b1d6eac2ccbab6999950f02924d6828	2184	resources/[standalone]/ptelevision/config.lua
+0583e0d50e0771725306dd495e7c5ff20e372a2d88c8e8bb3dd4405c388e37d3	2131	resources/[standalone]/ptelevision/config.lua
 6a753cf0763d76d91a82c1eca98a1961c1de1602662f0433cae744ffd49b4ad0	551	resources/[standalone]/ptelevision/fxmanifest.lua
 efc505daa22eb34b09946394546e5e5b318952977d8474b349fe89a66a2cd556	9165	resources/[standalone]/ptelevision/html/player.html
 d0bff2e13066cf5d3148d3a2ffae2695cfdb64e1c69b1cf108a8fe706e212d8d	2755	resources/[standalone]/ptelevision/README.md

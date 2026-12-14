@@ -36,6 +36,12 @@ files {
     -- Menu de garage
     "interface/garage/index.html",
     "interface/garage/**/*",
+    "interface/pound/index.html",
+    "interface/pound/**/*",
+    "interface/bank/index.html",
+    "interface/bank/**/*",
+    "interface/gofast/index.html",
+    "interface/gofast/**/*",
     "interface/ltd/index.html",
     "interface/ltd/**/*",
     -- Armurerie Ammu-Nation (page dediee, iframe de l'interface)

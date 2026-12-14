@@ -47,6 +47,17 @@ function Pound.open()
         veh.acceleration = accel
         veh.braking = braking
         veh.traction = traction
+
+        -- Pour la page de la fourrière : photo (Gestion > Images > Véhicules, sinon CDN, sinon doc FiveM) et nom du modèle.
+        local model <const> = veh.name or veh.vehName
+        if type(model) == "string" and model ~= "" then
+            veh.image = (VFW.VehicleImage and VFW.VehicleImage(model)) or (VFW.CDN_BASE and (VFW.CDN_BASE .. "/vehicles/" .. model .. ".png")) or nil
+            veh.imageFallback = ("https://docs.fivem.net/vehicles/%s.webp"):format(model)
+            if Garage and Garage.GetVehicleLabel then
+                local ok, modelLabel = pcall(Garage.GetVehicleLabel, model)
+                if ok and type(modelLabel) == "string" and modelLabel ~= "" then veh.modelLabel = modelLabel end
+            end
+        end
     end
 
     SendNUIMessage({

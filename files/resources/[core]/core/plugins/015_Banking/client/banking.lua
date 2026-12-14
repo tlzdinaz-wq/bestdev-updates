@@ -369,9 +369,9 @@ RegisterNuiCallback("nui:banking:transfer", function(data, cb)
             Wait(200)
             Web.Banking(true)
         end
-    else
-        cb(false)
     end
+    -- Toujours répondre : sans réponse, l'interface attendait la fin du délai avant de se débloquer.
+    cb('ok')
 end)
 
 RegisterNuiCallback("nui:banking:deposit", function(data, cb)

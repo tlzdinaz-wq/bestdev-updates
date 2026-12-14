@@ -123,7 +123,13 @@ local function timedCallback(name, ...)
     return a, b, c, d
 end
 
-function bossPanelModule.openBossPanel()
+--- @param opts? { refreshOnly?: boolean }
+--- refreshOnly : la tablette est déjà ouverte (après une modif de grade). On ne renvoie
+--- PAS le squelette vide — sinon React écrase les permissions qu'on vient d'enregistrer
+--- et l'utilisateur croit que la config ne reste pas.
+function bossPanelModule.openBossPanel(opts)
+    opts = type(opts) == "table" and opts or {}
+    local refreshOnly = opts.refreshOnly == true and bossPanelModule.isOpen
 
     local playerData = VFW.PlayerData
     local job = playerData and playerData.job
@@ -140,39 +146,42 @@ function bossPanelModule.openBossPanel()
     -- NUI actif sur un écran transparent.
     bossPanelModule.openToken = bossPanelModule.openToken + 1
     local openToken = bossPanelModule.openToken
-    local initialData = {
-        company = {
-            label = job.label or job.name,
-            name = job.name,
-            image = "",
-            employees = {}, roles = {}, permissions = {}, invoices = {},
-            balance = 0, revenue = {}, expenses = {}, chests = {}, lockers = {},
-            farming = {}, weazelPerms = {}, lifeinvaderPerms = {}, ltd = {}, restaurant = {},
-        },
-        player = {
-            id = playerData.uuid or playerData.identifier or playerData.id or "self",
-            firstname = playerData.firstName or playerData.firstname or "",
-            lastname = playerData.lastName or playerData.lastname or "",
-            onDuty = job.onDuty == true,
-            mugshot = playerData.mugshot or "",
-            role = {
-                name = job.grade_name or "employee",
-                label = job.grade_label or "Employé",
-                grade = tonumber(job.grade) or 0,
-                salary = tonumber(job.salary) or 0,
-                isBoss = playerCanEditAnnounces(),
-                permissions = {},
-            },
-            serviceStart = 0, serviceStop = 0, totalWeek = 0, totalLastWeek = 0,
-            timeInService = 0, isFavorite = false, startDate = "", phoneNumber = "",
-        },
-        liaisonUnreadCount = 0,
-    }
 
-    bossPanelModule.isOpen = true
-    VFW.Nui.HudVisible(false)
-    VFW.Nui.Focus(true, false)
-    SendNUIMessage({ action = "bossPanel:open", data = initialData })
+    if not refreshOnly then
+        local initialData = {
+            company = {
+                label = job.label or job.name,
+                name = job.name,
+                image = "",
+                employees = {}, roles = {}, permissions = {}, invoices = {},
+                balance = 0, revenue = {}, expenses = {}, chests = {}, lockers = {},
+                farming = {}, weazelPerms = {}, lifeinvaderPerms = {}, ltd = {}, restaurant = {},
+            },
+            player = {
+                id = playerData.uuid or playerData.identifier or playerData.id or "self",
+                firstname = playerData.firstName or playerData.firstname or "",
+                lastname = playerData.lastName or playerData.lastname or "",
+                onDuty = job.onDuty == true,
+                mugshot = playerData.mugshot or "",
+                role = {
+                    name = job.grade_name or "employee",
+                    label = job.grade_label or "Employé",
+                    grade = tonumber(job.grade) or 0,
+                    salary = tonumber(job.salary) or 0,
+                    isBoss = playerCanEditAnnounces(),
+                    permissions = {},
+                },
+                serviceStart = 0, serviceStop = 0, totalWeek = 0, totalLastWeek = 0,
+                timeInService = 0, isFavorite = false, startDate = "", phoneNumber = "",
+            },
+            liaisonUnreadCount = 0,
+        }
+
+        bossPanelModule.isOpen = true
+        VFW.Nui.HudVisible(false)
+        VFW.Nui.Focus(true, false)
+        SendNUIMessage({ action = "bossPanel:open", data = initialData })
+    end
 
     slowestCall, slowestMs = nil, 0
     local openStarted = GetGameTimer()
@@ -893,7 +902,9 @@ RegisterNetEvent("core:jobs:updateBossPanel", function()
         return
     end
 
-    bossPanelModule.openBossPanel()
+    -- Recharge les grades/permissions sans passer par le squelette vide, sinon chaque
+    -- coche de permission (qui déclenche cet event) efface l'écran pendant le chargement.
+    bossPanelModule.openBossPanel({ refreshOnly = true })
 end)
 
 -- Bank management callbacks

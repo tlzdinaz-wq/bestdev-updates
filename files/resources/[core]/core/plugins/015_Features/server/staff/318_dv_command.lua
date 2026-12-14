@@ -52,6 +52,7 @@ local function removeVehicle(vehicle)
             local row = api.GetByPlate(plate:upper()) or api.GetByPlate(plate)
             if row and not VFW.DB.IsSet(row.pounded) and not VFW.DB.IsSet(row.stored) then
                 MySQL.update.await("UPDATE owned_vehicles SET pounded = 1, stored = 0 WHERE plate = ?", { row.plate })
+                if VFW.PoundHolds then VFW.PoundHolds.Clear(row.plate) end
             end
         end
 

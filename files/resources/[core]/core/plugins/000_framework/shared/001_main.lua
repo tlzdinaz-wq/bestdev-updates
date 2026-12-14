@@ -192,15 +192,17 @@ function VFW.IsSparseStaffPerms(perms)
     return true
 end
 
----Vérifie un droit staff côté client. `niveau_6` / `dev` / `admin` bypass toutes les clés.
+---Règle unique d'un droit staff, pour une table de droits et un grade donnés. Le menu (client) et
+---le serveur (`xPlayer.hasPermission`) passent tous deux par ici : sans cela, un staff voyait un outil
+---dans le menu mais le serveur refusait l'action sans rien dire (coffres jamais créés).
+---`niveau_6` / `dev` / `admin` / grade mal hydraté = toutes les clés.
+---@param perms table|nil
+---@param role any
 ---@param key string|nil
 ---@return boolean
-function VFW.HasStaffPerm(key)
+function VFW.StaffPermsAllow(perms, role, key)
     if not key or key == "" then return true end
-    local data = VFW.PlayerGlobalData
-    if not data then return false end
-    if VFW.IsNiveau6Role(data.role or data.roleId) then return true end
-    local perms = data.permissions
+    if VFW.IsNiveau6Role(role) then return true end
     if type(perms) ~= "table" then return false end
     if permGranted(perms.dev) or permGranted(perms.admin) then return true end
     if VFW.IsSparseStaffPerms(perms) then return true end
@@ -209,6 +211,16 @@ function VFW.HasStaffPerm(key)
         if type(k) == "number" and v == key then return true end
     end
     return false
+end
+
+---Vérifie un droit staff côté client. `niveau_6` / `dev` / `admin` bypass toutes les clés.
+---@param key string|nil
+---@return boolean
+function VFW.HasStaffPerm(key)
+    if not key or key == "" then return true end
+    local data = VFW.PlayerGlobalData
+    if not data then return false end
+    return VFW.StaffPermsAllow(data.permissions, data.role or data.roleId, key)
 end
 
 ---Table réelle des droits. `niveau_6` / dev / admin / grade cassé = tout.

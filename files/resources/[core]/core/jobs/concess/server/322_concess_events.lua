@@ -646,17 +646,26 @@ end)
 RegisterNetEvent("core:concess:create", function(data)
     local source = source
     local xPlayer = VFW.GetPlayerFromId(source)
-    if not Concess.CanBuild(xPlayer) then return end
+    if not Concess.CanBuild(xPlayer) then
+        if xPlayer then JC.Notify(source, "Concessionnaire non cree : vous n'avez pas le droit de construire.", true) end
+        return
+    end
     if type(data) ~= "table" then return end
 
     local name = JC.Str(data.name, 128)
-    if not name then return end
+    if not name then
+        JC.Notify(source, "Concessionnaire non cree : nom manquant.", true)
+        return
+    end
 
     -- PNJ vendeur : oui par défaut ; sans PNJ, le mode auto (PNJ toujours là, pas d'employés) n'a pas de sens
     local npc = data.npc == nil or JC.Bool(data.npc)
     local automatic = npc and JC.Bool(data.automatic)
     local job = JC.Str(data.job, 64) or ""
-    if not automatic and job == "" then return end
+    if not automatic and job == "" then
+        JC.Notify(source, "Concessionnaire non cree : choisissez le metier qui y travaille.", true)
+        return
+    end
 
     local concessType = JC.Int(data.concessType, 1, 3) or 1
 
@@ -667,7 +676,10 @@ RegisterNetEvent("core:concess:create", function(data)
             if point then catalog[#catalog + 1] = point end
         end
     end
-    if #catalog == 0 then return end
+    if #catalog == 0 then
+        JC.Notify(source, "Concessionnaire non cree : aucun point catalogue valide.", true)
+        return
+    end
 
     local preview, spawn = {}, {}
     if type(data.preview) == "table" then
@@ -701,13 +713,17 @@ RegisterNetEvent("core:concess:create", function(data)
         JC.Encode(showcase),
     })
 
-    if not insertId then return end
+    if not insertId then
+        JC.Notify(source, "Concessionnaire non cree : erreur de base de donnees (voir la console serveur).", true)
+        return
+    end
 
     Concess.Load()
     local entry = Concess.Get(insertId)
     if entry then
         TriggerClientEvent("concess:created", -1, Concess.Payload(entry))
     end
+    JC.Notify(source, ("Concessionnaire %s cree."):format(name), false)
 end)
 
 RegisterNetEvent("core:concess:update", function(id, data)

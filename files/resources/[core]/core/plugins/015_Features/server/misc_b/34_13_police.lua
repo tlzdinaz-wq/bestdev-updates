@@ -321,10 +321,22 @@ CbLogged("police:updateGradePermissions", "Permissions de grade modifiées", fun
     return { success = true }
 end)
 
+local function resolveMugshotUrl(shot)
+    if type(shot) ~= "string" or shot == "" then return "" end
+    if shot:match("^data:") or shot:match("^https?://") or shot:match("^nui://") then
+        return shot
+    end
+    if VFW.CdnUrl then
+        local ok, url = pcall(VFW.CdnUrl, shot)
+        if ok and type(url) == "string" and url ~= "" then return url end
+    end
+    return shot
+end
+
 MiscB.Cb("vfw:server:getMugshot", function(source)
     local xPlayer = VFW.GetPlayerFromId(source)
     if not xPlayer then return "" end
-    return xPlayer.mugshot or ""
+    return resolveMugshotUrl(xPlayer.mugshot or "")
 end)
 
 local function citizenRow(row)
@@ -338,7 +350,7 @@ local function citizenRow(row)
         height = row.height,
         phone = row.phone,
         address = row.address,
-        mugshot = row.mugshot,
+        mugshot = resolveMugshotUrl(row.mugshot),
         job = row.job,
     }
 end

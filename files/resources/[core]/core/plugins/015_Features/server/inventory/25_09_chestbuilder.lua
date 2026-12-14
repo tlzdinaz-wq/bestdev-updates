@@ -322,9 +322,18 @@ local BUILDER_PERMISSION <const> = "chest_builder"
 local DEFAULT_MAX_SLOTS <const> = 50   -- le client n'ouvre un coffre du builder qu'avec 50 emplacements
 
 ---@return table|nil xPlayer le joueur s'il a le droit de gérer les coffres
-local function builderStaff(source)
+--- Le staff qui a le droit du builder. Sans `silent`, un refus est signalé au joueur : avant, une
+--- création refusée fermait le menu sans rien enregistrer ni rien dire.
+local function builderStaff(source, silent)
     local xPlayer = VFW.GetPlayerFromId(source)
-    if not xPlayer or not xPlayer.hasPermission(BUILDER_PERMISSION) then return nil end
+    if not xPlayer then return nil end
+    if not xPlayer.hasPermission(BUILDER_PERMISSION) then
+        if not silent then
+            xPlayer.showNotification({ type = "ROUGE", content = "Builder Coffres : vous n'avez pas le droit « chest_builder », rien n'a été enregistré." })
+            console.warn(("[chestBuilder] %s (%s) refusé : droit %s manquant"):format(tostring(xPlayer.name), tostring(source), BUILDER_PERMISSION))
+        end
+        return nil
+    end
     return xPlayer
 end
 
@@ -438,7 +447,7 @@ end
 
 --- Les coffres tels que le menu staff les liste (code PIN compris), par numéro.
 Inv.RegisterCallback("chestBuilder:getAllChests", function(source)
-    if not builderStaff(source) then return {} end
+    if not builderStaff(source, true) then return {} end
 
     local out = {}
     for _, chest in ipairs(ChestBuilderServer.List()) do out[#out + 1] = clientView(chest, true) end

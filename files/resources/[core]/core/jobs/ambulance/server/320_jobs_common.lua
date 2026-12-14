@@ -469,10 +469,37 @@ CreateThread(function()
         end
     end
 
-    if created > 0 then
+    -- Réparation : un métier livré avec la base (police, sheriff, EMS…) retombé en type générique « job ».
+    -- Le menu de modification écrivait « job » quand le métier n'avait pas encore de fiche société :
+    -- renommer « SASP NORD » lui retirait toutes les fonctions police. Le libellé choisi est conservé.
+    local repaired = {}
+    for i = 1, #pendingJobs do
+        local job = pendingJobs[i]
+        if job.type ~= "job" and not (VFW.Society and VFW.Society.IsJobRemoved and VFW.Society.IsJobRemoved(job.name)) then
+            local current = VFW.Jobs[job.name]
+            local currentType = current and current.type
+            if current and (currentType == nil or currentType == "" or currentType == "job") then
+                JC.Exec("UPDATE jobs SET type = ? WHERE name = ? AND (type IS NULL OR type = '' OR type = 'job')",
+                    { job.type, job.name })
+                JC.Exec("UPDATE societies SET type = ? WHERE name = ? AND (type IS NULL OR type = '' OR type = 'job' OR type = 'society')",
+                    { job.type, job.name })
+                repaired[#repaired + 1] = job.name
+            end
+        end
+    end
+
+    if created > 0 or #repaired > 0 then
         if VFW.DB and VFW.DB.LoadJobs then VFW.DB.LoadJobs() end
         if VFW.Society and VFW.Society.RefreshJobs then VFW.Society.RefreshJobs() end
+        if #repaired > 0 and VFW.Society and VFW.Society.Reload then
+            for i = 1, #repaired do VFW.Society.Reload(repaired[i]) end
+        end
+    end
+    if created > 0 then
         console.info(("[Jobs] %d metier(s) manquant(s) cree(s) en base."):format(created))
+    end
+    if #repaired > 0 then
+        console.warn(("[Jobs] type d'origine rendu a %d metier(s) livre(s) avec la base : %s"):format(#repaired, table.concat(repaired, ", ")))
     end
 
     JC.JobsSeeded = true

@@ -23,10 +23,20 @@ function resetTuningData()
     }
 end
 
+--- Revient au menu parent. Dans la tablette Gestion, close() + open() renvoyait à la liste des outils :
+--- on passe par le retour du hub, qui reste dans l'outil.
+local function backTo(currentMenu, parentMenu)
+    if exports["VUI"]:IsHubMode() then
+        exports["VUI"]:HandleBack()
+        return
+    end
+    currentMenu.close()
+    SetTimeout(0, function() parentMenu.open() end)
+end
+
 local function closeTuningCreator()
     resetTuningData()
-    StaffMenu.CreateVehicleTuning.close()
-    StaffMenu.builderVehicleTuning.open()
+    backTo(StaffMenu.CreateVehicleTuning, StaffMenu.builderVehicleTuning)
 end
 
 local function checkValidTuningData()
@@ -261,9 +271,9 @@ function StaffMenu.BuildVehicleTuningManageMenu()
 
     StaffMenu.VehicleTuningManage.Button(":trash: SUPPRIMER LE POINT", nil, nil, "chevron", false, function()
         if not currentTuning then return end
+        -- La confirmation (ou la raison du refus) vient du serveur.
         TriggerServerEvent("vehicleTuningBuilder:server:delete", currentTuning.id)
         currentTuning = nil
-        StaffMenu.VehicleTuningManage.close()
-        StaffMenu.VehicleTuningList.open()
+        backTo(StaffMenu.VehicleTuningManage, StaffMenu.VehicleTuningList)
     end)
 end

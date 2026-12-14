@@ -223,8 +223,14 @@ RegisterNetEvent("core:modify:society", function(name, data)
     if type(data) ~= "table" then return end
 
     local previous = VFW.Society.Get(name)
-    local label = cleanString(data.label, 120, previous and previous.label or name)
-    local societyType = cleanString(data.type, 60, previous and previous.type or "job")
+    local existingJob = VFW.Jobs and VFW.Jobs[name]
+    local label = cleanString(data.label, 120, (previous and previous.label) or (existingJob and existingJob.label) or name)
+    -- Le menu de modification ne propose pas de changer le type d'un métier : on garde celui en place.
+    -- Avant, un métier sans fiche société (police/sheriff livrés avec la base) recevait le type par
+    -- défaut « job » à l'ouverture, et renommer « SASP NORD » lui faisait perdre toutes les fonctions police.
+    local knownType = (previous and previous.type ~= "" and previous.type)
+        or (existingJob and type(existingJob.type) == "string" and existingJob.type ~= "" and existingJob.type)
+    local societyType = knownType or cleanString(data.type, 60, "job")
     local image = cleanString(data.image, 255, "")
     local banner = cleanString(data.banner, 255, "")
     local address = cleanString(data.address, 120, "")

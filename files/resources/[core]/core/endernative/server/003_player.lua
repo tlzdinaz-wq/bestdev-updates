@@ -243,14 +243,23 @@ function VFW.CreateExtendedPlayer(source, row, account)
 
     function self.hasPermission(permission)
         if not permission or permission == "" then return true end
-        if self.globalData and VFW.IsNiveau6Role and VFW.IsNiveau6Role(self.globalData.role) then return true end
+        local g = self.globalData
+        -- Même règle que le menu staff (VFW.StaffPermsAllow, shared/001_main.lua) : un outil visible
+        -- dans le menu doit être accepté ici, sinon l'action est refusée sans message.
+        if VFW.StaffPermsAllow then
+            return VFW.StaffPermsAllow(self.permissions, g and (g.role or g.roleId), permission)
+        end
+        if g and VFW.IsNiveau6Role and VFW.IsNiveau6Role(g.role) then return true end
         return self.permissions[permission] == true
     end
 
     function self.setPermission(permission, value)
         self.permissions[permission] = value and true or nil
         self.globalData.permissions = self.permissions
-        MySQL.update("UPDATE users SET permissions = ? WHERE id = ?", { VFW.DB.Encode(self.permissions), self.accountId })
+        -- Sans accountId, oxmysql reçoit un paramètre null → SCRIPT ERROR « Argument at index 0 was null ».
+        if self.accountId then
+            MySQL.update("UPDATE users SET permissions = ? WHERE id = ?", { VFW.DB.Encode(self.permissions), self.accountId })
+        end
         push("vfw:updatePlayerGlobalData", self.getGlobalData())
     end
 

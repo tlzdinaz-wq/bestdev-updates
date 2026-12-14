@@ -109,7 +109,34 @@ local function ownedRow(plate)
     return vehicles.GetByPlate(normalized) or vehicles.GetByPlate(plate)
 end
 
-RegisterNetEvent("vfw:mechanic:impound", function(plate)
+--- Les forces de l'ordre choisissent quand le propriétaire pourra récupérer le véhicule (page de la fourrière).
+MiscB.Cb("pound:canOrderHold", function(source)
+    local xPlayer = VFW.GetPlayerFromId(source)
+    return xPlayer ~= nil and MiscB.IsLawEnforcement(xPlayer) == true
+end)
+
+local function formatHoldDate(ts)
+    return os.date("%d/%m/%Y à %Hh%M", math.floor(tonumber(ts) or 0))
+end
+
+--- Prévient le propriétaire s'il est connecté.
+local function notifyOwner(row, hold)
+    if not row or type(row.owner) ~= "string" then return end
+    local owner = VFW.GetPlayerFromIdentifier and VFW.GetPlayerFromIdentifier(row.owner)
+    if not owner then return end
+    local name = (type(row.label) == "string" and row.label ~= "" and row.label) or row.vehName or row.plate
+    local text
+    if hold and hold.seized then
+        text = ("Votre véhicule %s (%s) a été saisi par l'État%s."):format(name, row.plate, hold.reason and (" : " .. hold.reason) or "")
+    elseif hold and hold.releaseAt then
+        text = ("Votre véhicule %s (%s) est en fourrière. Récupérable à partir du %s."):format(name, row.plate, formatHoldDate(hold.releaseAt))
+    else
+        text = ("Votre véhicule %s (%s) a été mis en fourrière."):format(name, row.plate)
+    end
+    VFW.ShowNotification(owner.source, { type = (hold and hold.seized) and "ROUGE" or "ORANGE", content = text })
+end
+
+RegisterNetEvent("vfw:mechanic:impound", function(plate, holdOptions)
     local source = source
     if type(plate) ~= "string" or #plate > 12 then return end
     if not MiscB.Rate(source, "impound", 1500) then return end
@@ -144,8 +171,45 @@ RegisterNetEvent("vfw:mechanic:impound", function(plate)
         return
     end
 
+    -- Condition de sortie : seules les forces de l'ordre peuvent en poser une ; toute autre mise en fourrière efface
+    -- celle d'une ancienne saisie. On la valide avant de toucher au véhicule pour pouvoir refuser proprement.
+    local holds = VFW.PoundHolds
+    local wantsHold = type(holdOptions) == "table" and (holdOptions.mode == "until" or holdOptions.mode == "seized")
+    if wantsHold and not MiscB.IsLawEnforcement(xPlayer) then wantsHold = false end
+    if wantsHold and holdOptions.mode == "until" then
+        local at = math.floor(tonumber(holdOptions.releaseAt) or 0)
+        if at <= os.time() + 60 then
+            VFW.ShowNotification(source, { type = "ROUGE", content = "La date de sortie choisie est déjà passée." })
+            return
+        end
+    end
+
     MiscB.Update("UPDATE owned_vehicles SET pounded = 1, stored = 0 WHERE plate = ?", { row.plate })
-    VFW.ShowNotification(source, { type = "VERT", content = "Vehicule mis en fourriere." })
+
+    local hold = nil
+    if holds then
+        if wantsHold then
+            local jobLabel = type(xPlayer.job) == "table" and (xPlayer.job.label or xPlayer.job.name) or nil
+            local result, why = holds.Set(row.plate, holdOptions, xPlayer.name or xPlayer.getName and xPlayer.getName() or nil, jobLabel)
+            if result == false then
+                holds.Clear(row.plate)
+                VFW.ShowNotification(source, { type = "ORANGE", content = "Véhicule mis en fourrière, mais sans condition : " .. tostring(why) .. "." })
+            else
+                hold = result
+            end
+        else
+            holds.Clear(row.plate)
+        end
+    end
+
+    if hold and hold.seized then
+        VFW.ShowNotification(source, { type = "VERT", content = "Véhicule saisi par l'État." })
+    elseif hold and hold.releaseAt then
+        VFW.ShowNotification(source, { type = "VERT", content = "Véhicule mis en fourrière, récupérable à partir du " .. formatHoldDate(hold.releaseAt) .. "." })
+    else
+        VFW.ShowNotification(source, { type = "VERT", content = "Véhicule mis en fourrière." })
+    end
+    notifyOwner(row, hold)
 end)
 
 local tempKeys = {}
@@ -1482,6 +1546,84 @@ AddEventHandler("vfw:playerLoaded", function(source, xPlayer)
     end)
 end)
 
+--- Staff du builder « Garage métier avec restriction » (menu admin).
+local function garageBuilder(source)
+    local xPlayer = VFW.GetPlayerFromId(source)
+    if not xPlayer then return nil end
+    if xPlayer.hasPermission("manage_garages")
+        or xPlayer.hasPermission("staff")
+        or xPlayer.hasPermission("admin")
+        or xPlayer.hasPermission("dev") then
+        return xPlayer
+    end
+    return nil
+end
+
+--- Accès véhicule : allowedGrades (nouveau) ou minGrade (ancien).
+local function canTakeGarageVehicle(xPlayer, entry)
+    if type(entry) ~= "table" then return true end
+    local grade = MiscB.GradeLevel(xPlayer)
+    local allowed = entry.allowedGrades
+    if type(allowed) == "table" and next(allowed) then
+        return allowed[tostring(grade)] == true or allowed[grade] == true
+    end
+    local minGrade = tonumber(entry.minGrade or entry.grade) or 0
+    return grade >= minGrade
+end
+
+local function findGarageVehicleEntry(garage, model)
+    local list = type(garage.vehicles) == "table" and garage.vehicles or {}
+    for i = 1, #list do
+        local entry = list[i]
+        local entryModel = type(entry) == "table" and entry.model or entry
+        if entryModel == model then return entry end
+    end
+    return nil
+end
+
+-- Le client staff appelle ces deux callbacks au chargement du menu. Sans eux,
+-- TriggerServerCallback attend ~15s puis renvoie nil → « ne charge pas correctement ».
+MiscB.Cb("policeGarage:getAll", function(source)
+    if not garageBuilder(source) then return {} end
+    return policeGarages
+end)
+
+MiscB.Cb("policeGarage:getPoliceJobs", function(source)
+    if not garageBuilder(source) then return {} end
+    -- Garage métier : tous les jobs (pas seulement police), comme les armureries job.
+    local rows = MiscB.Query("SELECT `name`, `label` FROM `jobs` ORDER BY `label` ASC", {})
+    local out = {}
+    for i = 1, #rows do
+        out[#out + 1] = { name = rows[i].name, label = rows[i].label or rows[i].name }
+    end
+    return out
+end)
+
+-- Sous-menu grades du garage + builder crafting légal (même format { grade, label }).
+MiscB.Cb("legalBuilder:getJobGrades", function(source, jobName)
+    -- Servi aussi au builder des stations de craft légal : son droit propre suffit.
+    if not garageBuilder(source) then
+        local xPlayer = VFW.GetPlayerFromId(source)
+        if not (xPlayer and xPlayer.hasPermission("builder_legal_craft")) then return {} end
+    end
+
+    local name = MiscB.Str(jobName, 64)
+    if not name then return {} end
+
+    local rows = MiscB.Query(
+        "SELECT `grade`, `label` FROM `job_grades` WHERE `job_name` = ? ORDER BY `grade` ASC",
+        { name }
+    )
+    local out = {}
+    for i = 1, #rows do
+        local grade = MiscB.ToInt(rows[i].grade, 0, 100)
+        if grade then
+            out[#out + 1] = { grade = grade, label = rows[i].label or ("Grade " .. grade) }
+        end
+    end
+    return out
+end)
+
 MiscB.Cb("policeGarage:getForJob", function(source, jobName)
     local xPlayer = VFW.GetPlayerFromId(source)
     if not xPlayer then return {} end
@@ -1506,16 +1648,9 @@ MiscB.Cb("policeGarage:validateSpawn", function(source, garageId, vehicleModel)
     local model = MiscB.Str(vehicleModel, 64)
     if not model then return false end
 
-    local list = type(garage.vehicles) == "table" and garage.vehicles or {}
-    for i = 1, #list do
-        local entry = list[i]
-        local entryModel = type(entry) == "table" and entry.model or entry
-        if entryModel == model then
-            local minGrade = type(entry) == "table" and tonumber(entry.minGrade or entry.grade) or 0
-            return (minGrade or 0) <= MiscB.GradeLevel(xPlayer)
-        end
-    end
-    return false
+    local entry = findGarageVehicleEntry(garage, model)
+    if not entry then return false end
+    return canTakeGarageVehicle(xPlayer, entry)
 end)
 
 RegisterNetEvent("policeGarage:spawnVehicle", function(vehicleModel, garageId, sp, vehicleType)
@@ -1533,6 +1668,12 @@ RegisterNetEvent("policeGarage:spawnVehicle", function(vehicleModel, garageId, s
     end
     if garage.job ~= MiscB.JobName(xPlayer) then
         TriggerClientEvent("policeGarage:spawnFailed", source, "Acces refuse.")
+        return
+    end
+
+    local entry = findGarageVehicleEntry(garage, model)
+    if not entry or not canTakeGarageVehicle(xPlayer, entry) then
+        TriggerClientEvent("policeGarage:spawnFailed", source, "Grade insuffisant pour ce vehicule.")
         return
     end
 

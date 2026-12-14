@@ -26,6 +26,8 @@ local function toPoundRow(row)
         fuelLevel = row.fuelLevel,
         modTurbo = row.modTurbo == true,
         props = row.props,
+        -- Condition de sortie posée par la police (date ou saisie), nil si récupérable tout de suite.
+        hold = VFW.PoundHolds and VFW.PoundHolds.Payload(row.plate) or nil,
     }
 end
 
@@ -92,12 +94,23 @@ RegisterNetEvent("pound:restoreVehicle", function(plate, poundId, paymentMethod)
         return
     end
 
+    if VFW.PoundHolds then
+        local free, why = VFW.PoundHolds.CanRelease(normalized)
+        if not free then
+            Vehicles.Notify(source, "ROUGE", "Fourrière", why)
+            return
+        end
+    end
+
     local price = poundPrice(pound)
     local paid = Vehicles.Charge(xPlayer, method, price, "fourriere-sortie")
     if not paid then
         Vehicles.Notify(source, "ROUGE", "Fourrière", "Fonds insuffisants.")
         return
     end
+
+    -- Payé : plus aucune condition ne doit survivre à cette sortie.
+    if VFW.PoundHolds then VFW.PoundHolds.Clear(normalized) end
 
     local garageId = tonumber(row.garage_id)
     local garage = garageId and VFW.Garages and VFW.Garages.Get(garageId) or nil
@@ -217,6 +230,8 @@ function Pounds.Impound(plate, poundId)
     if id and not Pounds.Get(id) then id = nil end
 
     Vehicles.DeleteByPlate(normalized)
+    -- Mise en fourrière sans condition : une ancienne date ou saisie ne doit pas s'appliquer à celle-ci.
+    if VFW.PoundHolds then VFW.PoundHolds.Clear(normalized) end
 
     if id then
         MySQL.update.await([[

@@ -68,27 +68,47 @@ end
 --- Lit les droits d'un grade, quelle que soit la forme envoyée par la tablette.
 ---
 --- L'écran de création envoie une table « nom -> vrai », celui de modification une liste
---- d'objets `{ name, enabled }`. Le serveur ne savait lire que la liste : les droits cochés à
---- la création étaient tous perdus, sans message.
+--- d'objets `{ name, label }` (sans `enabled`) ou `{ name, enabled }`. Une entrée liste
+--- sans `enabled` signifie « coché » : c'est ce que renvoie la tablette à chaque clic.
 ---@param input any
 ---@return table<string, boolean>
 function Boss.ReadGradePerms(input)
     local out = {}
     if type(input) ~= "table" then return out end
 
-    -- Forme liste : { { name = "...", enabled = true }, ... } ou { "nom", ... }
-    for i = 1, #input do
-        local entry = input[i]
-        if type(entry) == "table" and type(entry.name) == "string" then
-            out[entry.name] = entry.enabled ~= false
-        elseif type(entry) == "string" then
+    local function absorbEntry(entry)
+        if type(entry) == "string" and entry ~= "" then
             out[entry] = true
+            return
+        end
+        if type(entry) ~= "table" or type(entry.name) ~= "string" or entry.name == "" then
+            return
+        end
+        -- Pas de champ enabled = coché (forme tablette). false / 0 = décoché.
+        if entry.enabled == nil then
+            out[entry.name] = true
+        else
+            out[entry.name] = entry.enabled == true or entry.enabled == 1 or entry.enabled == "1"
         end
     end
 
-    -- Forme table : { nom = true, ... }
+    -- Forme liste (indices numériques, y compris clés string "1","2" selon le transport).
+    local listCount = 0
     for key, value in pairs(input) do
-        if type(key) == "string" then out[key] = value == true end
+        local index = tonumber(key)
+        if index and index >= 1 and math.floor(index) == index then
+            listCount = listCount + 1
+            absorbEntry(value)
+        end
+    end
+
+    -- Forme table : { nom = true/false, ... } — seulement si ce n'était pas une liste.
+    if listCount == 0 then
+        for key, value in pairs(input) do
+            if type(key) == "string" then
+                out[key] = value == true or value == 1 or value == "1"
+            end
+        end
     end
 
     return out
@@ -129,16 +149,35 @@ function Boss.GetCustom(jobName)
     local emptyPerms = { create = 0, edit = 0, schedule = 0, delete = 0, broadcast = 0 }
     local society = VFW.Society.Get(jobName)
     local societyAllow = society and society.custom and society.custom.allowCustomAnnouncement == true
+
+    local function resolveSocietyImage(raw)
+        if type(raw) ~= "string" or raw == "" then return "" end
+        if VFW.CdnUrl then
+            local ok, url = pcall(VFW.CdnUrl, raw)
+            if ok and type(url) == "string" and url ~= "" then return url end
+        end
+        return raw
+    end
+
+    -- society_custom.image d'abord, sinon logo société (Gestion Images / societies.image).
+    local image = ""
+    if row and type(row.image) == "string" and row.image ~= "" then
+        image = row.image
+    elseif society and type(society.image) == "string" and society.image ~= "" then
+        image = society.image
+    end
+    image = resolveSocietyImage(image)
+
     if not row then
         return {
-            image = "",
+            image = image,
             allowCustomAnnouncement = societyAllow,
             weazelPerms = emptyPerms,
             lifeinvaderPerms = VFW.DeepCopy(emptyPerms),
         }
     end
     return {
-        image = row.image or "",
+        image = image,
         allowCustomAnnouncement = row.allow_custom_announcement == 1 or societyAllow,
         weazelPerms = Staff29.Decode(row.weazel_perms, VFW.DeepCopy(emptyPerms)),
         lifeinvaderPerms = Staff29.Decode(row.lifeinvader_perms, VFW.DeepCopy(emptyPerms)),

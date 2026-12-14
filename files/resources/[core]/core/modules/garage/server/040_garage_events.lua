@@ -236,6 +236,15 @@ RegisterNetEvent("garage:storeVehicle", function(garageId, props)
         return
     end
 
+    -- Un véhicule retenu ou saisi par la police ne sort pas de la fourrière en le rangeant au garage.
+    if VFW.PoundHolds then
+        local free, why = VFW.PoundHolds.CanRelease(normalized)
+        if not free then
+            Vehicles.Notify(source, "ROUGE", "Garage", why)
+            return
+        end
+    end
+
     props.model = GetEntityModel(entity)
     DeleteEntity(entity)
 

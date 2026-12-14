@@ -359,8 +359,8 @@ ConcessCreate.OnOpen(function()
             VFW.ShowNotification({ type = 'STAFF', variant = 'ERROR', subtitle = 'Concessionnaires', message = "Création impossible. Il manque : " .. table.concat(tMissing, ", ") .. "." })
             return
         end
+        -- La confirmation (ou la raison du refus) vient du serveur.
         TriggerServerEvent("core:concess:create", tNewConcess)
-        VFW.ShowNotification({ type = 'STAFF', variant = 'SUCCESS', subtitle = 'Concessionnaires', message = "Concessionnaire '" .. tNewConcess.name .. "' créé." })
         fcResetNewConcess()
         fcReturnToParent(ConcessCreate, StaffMenu.builderConcess, 300)
     end)

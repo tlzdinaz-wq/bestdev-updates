@@ -20,7 +20,7 @@ PTVConfig = {
     -- « lecteur refuse ») : il exige un site d'origine en https. Par defaut, la copie de html/player.html
     -- hebergee sur le site Aurora. nil = page de la ressource (nui://ptelevision/html/player.html), qui ne
     -- lit alors que les liens directs (.mp4…), pas YouTube.
-    PlayerUrl = 'https://base.auroglowmedia.net/tv/player.html',
+    PlayerUrl = 'https://aurorabase.duckdns.org/tv/player.html',
 
     -- Liens directs vers un fichier video (.mp4, .webm, .ogv, .m4v, .mov) en plus de YouTube.
     -- Chaque joueur proche de l'ecran contacte l'hote du lien : mettre false pour n'accepter que YouTube.

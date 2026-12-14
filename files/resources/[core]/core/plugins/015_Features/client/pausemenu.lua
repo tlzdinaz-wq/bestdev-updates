@@ -23,7 +23,9 @@ local function applyTileImages(data)
     if type(data) ~= "table" then return end
     for i = 1, #TILE_IDS do
         local id = TILE_IDS[i]
-        if type(data[id]) == "string" then
+        -- Ignorer les chaînes vides : un push trop tôt (variables pas encore chargées)
+        -- écrasait sinon les tuiles déjà reçues / laissait que les outlines.
+        if type(data[id]) == "string" and data[id] ~= "" then
             tileImages[id] = resolveUrl(data[id])
         end
     end

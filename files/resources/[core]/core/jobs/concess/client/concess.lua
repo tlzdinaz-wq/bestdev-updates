@@ -322,22 +322,6 @@ local function IsPlayerEmployee(concess)
     return xPlayer.job.name == concess.job and xPlayer.job.onDuty
 end
 
--- Cache pour IsPlayerEmployee (re-check toutes les 5 secondes)
-local _employeeCache = {}
-local _employeeCacheTime = 0
-
-local function IsPlayerEmployeeCached(concess)
-    local now = GetGameTimer()
-    if now - _employeeCacheTime > 5000 then
-        _employeeCache = {}
-        _employeeCacheTime = now
-    end
-    if _employeeCache[concess.job] == nil then
-        _employeeCache[concess.job] = IsPlayerEmployee(concess)
-    end
-    return _employeeCache[concess.job]
-end
-
 -- Vérifier si le concessionnaire est en mode automatique (PED actif ou mode auto forcé)
 local function IsConcessAutomatic(concess)
     if concess.automatic then
@@ -851,27 +835,24 @@ CreateThread(function()
                                         canInteract = true
                                     end
                                 else
-                                    -- Mode sans PED (manuel avec employés en service)
-                                    local isEmployee = IsPlayerEmployeeCached(concess)
+                                    -- Sans PED (PNJ désactivé, ou employés en service) : le point est visible pour
+                                    -- tout le monde. Avant, il était caché aux employés en service : celui qui
+                                    -- construisait le concessionnaire ne voyait ni PNJ ni point après la création.
+                                    -- Un employé y ouvre le même catalogue que depuis son menu métier.
+                                    DrawMarker(
+                                            25,
+                                            point.x, point.y, point.z,
+                                            0.0, 0.0, 0.0,
+                                            0.0, 0.0, 0.0,
+                                            1.0, 1.0, 0.5,
+                                            0, 200, 100, 150,
+                                            false, true, 2, false,
+                                            nil, nil, false
+                                    )
 
-                                    -- Afficher le marker uniquement pour les clients externes
-                                    -- Les employés utilisent le menu job
-                                    if not isEmployee then
-                                        DrawMarker(
-                                                25,
-                                                point.x, point.y, point.z,
-                                                0.0, 0.0, 0.0,
-                                                0.0, 0.0, 0.0,
-                                                1.0, 1.0, 0.5,
-                                                0, 200, 100, 150,
-                                                false, true, 2, false,
-                                                nil, nil, false
-                                        )
-
-                                        if distance < 1.5 then
-                                            VFW.ShowHelpNotification("Appuyez sur [E] pour ouvrir le catalogue")
-                                            canInteract = true
-                                        end
+                                    if distance < 1.5 then
+                                        VFW.ShowHelpNotification("Appuyez sur [E] pour ouvrir le catalogue")
+                                        canInteract = true
                                     end
                                 end
 

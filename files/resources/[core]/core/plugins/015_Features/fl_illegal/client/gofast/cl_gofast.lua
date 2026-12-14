@@ -8,12 +8,7 @@ local DespawnTimer = nil
 local VehicleBlip = nil
 local CarryingBox = false
 local AmbientNotifThread = nil
-local VUI = exports["VUI"]
-local GoFastMenu = VUI:CreateMenu("Go Fast", exports["core"]:GetVUIBanner("illegal"), true)
-local GoFastMenuData = {
-    region = nil,
-    categories = {},
-}
+local GoFastMenuOpen = false
 
 -- Messages d'ambiance aléatoires pendant le Go Fast
 local AmbientMessages = {
@@ -180,51 +175,59 @@ local function CheckCanStartMission(region)
     return result
 end
 
-local function FormatGoFastPrice(category)
-    local min = tonumber(category.priceMin or category.price) or 0
-    local max = tonumber(category.priceMax) or min
-
-    if max > min then
-        return ("%d$ - %d$"):format(min, max)
+--- Photo d'un modèle : image générée dans Gestion > Images > Véhicules, sinon CDN ; la page retombe sur la doc FiveM.
+local function VehicleVisual(model)
+    model = tostring(model or "")
+    local label = model
+    local hash = joaat(model)
+    if IsModelInCdimage(hash) then
+        local text = GetLabelText(GetDisplayNameFromVehicleModel(hash))
+        if text and text ~= "NULL" and text ~= "" then label = text end
     end
-
-    return ("%d$"):format(min)
+    return {
+        model = model,
+        label = label,
+        image = (VFW.VehicleImage and VFW.VehicleImage(model)) or (VFW.CDN_BASE and (VFW.CDN_BASE .. "/vehicles/" .. model .. ".png")) or nil,
+        imageFallback = ("https://docs.fivem.net/vehicles/%s.webp"):format(model),
+    }
 end
 
-local function BuildGoFastMenu()
-    GoFastMenu.Separator("VEHICULES DISPONIBLES")
-
-    if not GoFastMenuData.categories or #GoFastMenuData.categories == 0 then
-        GoFastMenu.Button("Aucune categorie disponible", nil, nil, nil, true, function() end)
-        return
+--- Ouvre la page Go Fast (interface/gofast) à la place de l'ancien menu.
+local function OpenGoFastPage(region, categories, info)
+    local list = {}
+    for i = 1, #categories do
+        local category = categories[i]
+        local vehicles = {}
+        local models = type(category.models) == "table" and category.models or {}
+        for m = 1, math.min(#models, 12) do
+            vehicles[#vehicles + 1] = VehicleVisual(models[m])
+        end
+        list[#list + 1] = {
+            name = category.name or category.id,
+            label = category.label or category.name or ("Catégorie " .. i),
+            priceMin = tonumber(category.priceMin or category.price) or 0,
+            priceMax = tonumber(category.priceMax) or tonumber(category.priceMin or category.price) or 0,
+            vehicles = vehicles,
+        }
     end
 
-    for i = 1, #GoFastMenuData.categories do
-        local category = GoFastMenuData.categories[i]
-        local categoryName = category.name or category.id
-        local label = category.label or categoryName or ("Categorie " .. i)
-        local price = FormatGoFastPrice(category)
-
-        GoFastMenu.Button(label, "Lancer un Go Fast avec cette categorie.", price, "chevron", false, function()
-            GoFastMenu.close()
-
-            if GoFastMenuData.region and categoryName then
-                TriggerServerEvent("core:gofast:startMission", GoFastMenuData.region, categoryName)
-            end
-        end)
-    end
+    GoFastMenuOpen = true
+    VFW.Nui.Focus(true, false)
+    SendNUIMessage({
+        action = "nui:gofast:open",
+        data = {
+            region = region,
+            regionLabel = (info and info.regionLabel) or (region == "NORTH" and "Nord" or "Sud"),
+            deliveryTimeout = info and tonumber(info.deliveryTimeout) or nil,
+            absenceLimit = info and tonumber(info.absenceLimit) or nil,
+            categories = list,
+        }
+    })
 end
-
-GoFastMenu.OnOpen(function()
-    BuildGoFastMenu()
-end)
-
-GoFastMenu.OnClose(function()
-    GoFastMenuData.region = nil
-    GoFastMenuData.categories = {}
-end)
 
 local function StartMission(region)
+    if GoFastMenuOpen then return end
+
     if CurrentMission then
         VFW.ShowNotification({
             type = 'ILLEGAL',
@@ -233,12 +236,12 @@ local function StartMission(region)
         return
     end
 
-    -- Vérifier les conditions côté serveur AVANT d'ouvrir le menu
+    -- Vérifier les conditions côté serveur AVANT d'ouvrir la page
     local canStartResult = TriggerServerCallback("core:gofast:canStartMission", region)
-    if not canStartResult.canStart then
+    if not canStartResult or not canStartResult.canStart then
         VFW.ShowNotification({
             type = 'ILLEGAL',
-            message = canStartResult.reason or "Impossible de démarrer un Go Fast"
+            message = (canStartResult and canStartResult.reason) or "Impossible de démarrer un Go Fast"
         })
         return
     end
@@ -252,12 +255,7 @@ local function StartMission(region)
         return
     end
 
-    -- Les catégories sont toujours actives (hardcodées côté serveur)
-    local activeCategories = categories
-
-    GoFastMenuData.region = region
-    GoFastMenuData.categories = activeCategories
-    GoFastMenu.open()
+    OpenGoFastPage(region, categories, canStartResult)
 end
 
 CreateThread(function()
@@ -879,8 +877,9 @@ end)
 
 RegisterNUICallback("nui:gofast-menu:select", function(data, cb)
     VFW.Nui.Focus(false)
+    GoFastMenuOpen = false
 
-    if data.region and data.category then
+    if type(data) == "table" and data.region and data.category then
         TriggerServerEvent("core:gofast:startMission", data.region, data.category)
     end
 
@@ -889,6 +888,7 @@ end)
 
 RegisterNUICallback("nui:gofast-menu:close", function(data, cb)
     VFW.Nui.Focus(false)
+    GoFastMenuOpen = false
     cb("ok")
 end)
 
