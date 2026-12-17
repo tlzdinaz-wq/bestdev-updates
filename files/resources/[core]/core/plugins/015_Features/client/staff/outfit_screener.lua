@@ -1178,7 +1178,7 @@ RegisterNUICallback("gestion:images:generateOutfits", function(data, cb)
         cb({ ok = false, error = "Vous n'avez pas la permission de gérer les images." })
         return
     end
-    if autoJob or isOutfitCaptureBusy() or (VFW.VehicleImageCaptureBusy and VFW.VehicleImageCaptureBusy()) then
+    if autoJob or isOutfitCaptureBusy() or (VFW.VehicleImageCaptureBusy and VFW.VehicleImageCaptureBusy()) or (VFW.PropertyImageCaptureBusy and VFW.PropertyImageCaptureBusy()) then
         cb({ ok = false, error = "Une capture est déjà en cours." })
         return
     end
@@ -1250,6 +1250,7 @@ RegisterNUICallback("gestion:images:generateStop", function(_, cb)
     cb({ ok = true })
     if autoJob then autoJob.stop = true end
     if VFW.VehicleImageCaptureStop then VFW.VehicleImageCaptureStop() end
+    if VFW.PropertyImageCaptureStop then VFW.PropertyImageCaptureStop() end
 end)
 
 --- Pour vehicle_image_capture.lua : une capture de vêtements est-elle en cours ?
@@ -1263,6 +1264,11 @@ RegisterNUICallback("gestion:images:captureProcessed", function(data, cb)
     -- images de véhicules (vehicle_image_capture.lua) : identifiant « veh_<modèle>_<horodatage> »
     if type(data) == "table" and type(data.id) == "string" and data.id:sub(1, 4) == "veh_" then
         if VFW.VehicleImageProcessed then VFW.VehicleImageProcessed(data) end
+        return
+    end
+    -- photos des propriétés (property_image_capture.lua) : identifiant « prop_<intérieur>_<horodatage> »
+    if type(data) == "table" and type(data.id) == "string" and data.id:sub(1, 5) == "prop_" then
+        if VFW.PropertyImageProcessed then VFW.PropertyImageProcessed(data) end
         return
     end
     if not autoJob or type(data) ~= "table" or type(data.id) ~= "string" then return end

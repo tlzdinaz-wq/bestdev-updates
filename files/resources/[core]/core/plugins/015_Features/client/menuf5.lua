@@ -709,6 +709,12 @@ local function showPlayerDocument(documentType, isShowing)
             ["Date de naissance"] = docs.identity.birthdate,
             ["Délivré le"] = issuedDate
         }
+
+        -- Points du permis (le serveur remet la vraie valeur quand la carte est montrée à quelqu'un)
+        local points = TriggerServerCallback("dvm:points:get")
+        if type(points) == "table" and points.label then
+            documentData["Points"] = points.label
+        end
     elseif documentType == "weapon_leger" or documentType == "weapon_lourd" then
         cardType = "weapon_license"
        local isLeger = documentType == "weapon_leger"

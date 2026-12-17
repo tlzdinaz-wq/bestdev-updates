@@ -178,6 +178,90 @@ VFW.ContextAddButton("ped", ":money: Mettre une amende", canShowPoliceOnlyPedAct
     openQuickFine(targetServerId)
 end, {}, pedSubmenu)
 
+-- ============================================================
+-- Points du permis : retrait lors d'un contrôle
+-- ============================================================
+-- Le serveur vérifie tout (forces de l'ordre en service, distance, barème) ; ce menu ne fait que proposer.
+local pointsMenu = VUI:CreateMenu("Retrait de points", VFW.CDN.Get("banners/metier.png"), true)
+local pointsTarget = nil   -- { id, info }
+
+local function pointsWord(n)
+    return n > 1 and "points" or "point"
+end
+
+local function applyPointsRemoval(infractionId, customPoints, customReason)
+    if not pointsTarget then return end
+    local res = TriggerServerCallback("dvm:points:remove", pointsTarget.id, infractionId, customPoints, customReason)
+    if not res or not res.ok then
+        policeNotif("Permis à points", (res and res.message) or "Le retrait n'a pas pu être fait.")
+        return false
+    end
+    pointsMenu.close()
+    if res.cancelled then
+        policeNotif("Permis annulé", ("%s : -%d %s (%s). Solde nul, son permis de conduire est annulé."):format(res.name or "La personne", res.removed, pointsWord(res.removed), res.reason or ""))
+    else
+        policeNotif("Permis à points", ("%s : -%d %s (%s). Solde : %d / %d."):format(res.name or "La personne", res.removed, pointsWord(res.removed), res.reason or "", res.points, res.max))
+    end
+    pointsTarget = nil
+end
+
+pointsMenu.OnOpen(function()
+    if pointsMenu.ClearItems then pointsMenu.ClearItems() end
+    local info = pointsTarget and pointsTarget.info
+    if not info then return end
+
+    pointsMenu.Separator(info.name or "Conducteur", nil, ("%d / %d"):format(info.points or 0, info.max or 12), info.probation and "probatoire" or nil)
+    pointsMenu.Separator("Permis : " .. table.concat(info.licenses or {}, ", "))
+
+    for _, inf in ipairs(info.infractions or {}) do
+        local willCancel = (info.points or 0) - inf.points <= 0
+        pointsMenu.Button(inf.label, willCancel and "Retire tous ses points : le permis sera annulé" or ("Retire %d %s"):format(inf.points, pointsWord(inf.points)), "-" .. inf.points, nil, false, function()
+            return applyPointsRemoval(inf.id)
+        end)
+    end
+
+    pointsMenu.Button("Autre infraction", "Nombre de points (1 à 6) et motif à saisir", nil, "chevron", false, function()
+        local n = tonumber(VFW.Nui.KeyboardInput(true, "Nombre de points à retirer (1 à 6)", "", 1))
+        if not n or n < 1 or n > 6 then
+            policeNotif("Permis à points", "Entrez un nombre de points entre 1 et 6.")
+            return false
+        end
+        local reason = VFW.Nui.KeyboardInput(true, "Motif de l'infraction", "", 120)
+        if type(reason) ~= "string" or reason:gsub("%s", "") == "" then
+            policeNotif("Permis à points", "Indiquez le motif de l'infraction.")
+            return false
+        end
+        return applyPointsRemoval(nil, math.floor(n), reason)
+    end)
+end)
+
+VFW.ContextAddButton("ped", ":id: Retirer des points (permis)", canShowPedMenu, function(ped)
+    local targetServerId = GetPlayerServerId(NetworkGetPlayerIndexFromPed(ped))
+    if not targetServerId then return end
+
+    local info = TriggerServerCallback("dvm:points:inspect", targetServerId)
+    if not info or not info.ok then
+        policeNotif("Permis à points", (info and info.message) or "Impossible de consulter le permis.")
+        return
+    end
+    if not info.hasLicense then
+        policeNotif("Permis à points", ("%s n'a pas de permis de conduire."):format(info.name or "Cette personne"))
+        return
+    end
+
+    pointsTarget = { id = targetServerId, info = info }
+    -- le menu contextuel vient de se fermer : VUI refuse une ouverture pendant ~400 ms après une fermeture
+    CreateThread(function()
+        for _ = 1, 4 do
+            if pointsMenu.opened then return end
+            pointsMenu.open()
+            Wait(150)
+            if pointsMenu.opened then return end
+            Wait(300)
+        end
+    end)
+end, {}, pedSubmenu)
+
 -- Event pour ouvrir le menu amende depuis un autre script (menu métier etc.)
 AddEventHandler("police:openFineMenu", function(targetServerId)
     openQuickFine(targetServerId)

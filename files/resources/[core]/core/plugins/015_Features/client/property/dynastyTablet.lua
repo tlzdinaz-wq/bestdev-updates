@@ -86,14 +86,13 @@ local categories = {
     { id = "Entrepot", label = "Entrepots", icon = "warehouse" }
 }
 
---- Get image path for property
+--- Photo de l'intérieur : générée dans Gestion > Images > Propriétés (FiveManage). Sans photo, la page affiche une
+--- illustration (les anciens fichiers assets/catalogues/habitation/preview/*.webp n'ont jamais été livrés).
 ---@param categoryId string
 ---@param propId string
----@return string
+---@return string|nil
 local function GetPropertyImage(categoryId, propId)
-    -- Image paths based on category
-    local basePath = "assets/catalogues/habitation/preview/"
-    return basePath .. propId .. ".webp"
+    return VFW.PropertyImage and VFW.PropertyImage(propId) or nil
 end
 
 --- Transform Property data to tablet format

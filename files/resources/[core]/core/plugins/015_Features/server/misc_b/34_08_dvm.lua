@@ -141,9 +141,34 @@ MiscB.Cb("dvm:getPlayerLicenses", function(source)
 
     for i = 1, #rows do
         rows[i].label = LICENSE_LABELS[rows[i].license_type] or rows[i].license_type
+        -- noms attendus par l'interface de l'auto-école (elle lisait exam_score / obtained_date / is_valid)
+        rows[i].exam_score = rows[i].score
+        rows[i].obtained_date = rows[i].obtained_at
+        rows[i].is_valid = true
     end
 
-    return { licenses = rows }
+    -- codes déjà réussis : sans eux, l'interface reproposait le code au lieu de la conduite
+    local passedRows = MiscB.Query(
+        "SELECT DISTINCT license_type FROM dvm_code_passed WHERE identifier = ?",
+        { xPlayer.identifier }
+    )
+    local codePassed = {}
+    for i = 1, #passedRows do
+        codePassed[#codePassed + 1] = passedRows[i].license_type
+    end
+
+    return {
+        success = true,
+        licenses = rows,
+        codePassed = codePassed,
+        attemptsToday = tonumber(attemptsToday(xPlayer.identifier)) or 0,
+        maxAttempts = tonumber(generalCfg().MaxAttempts) or 3,
+        codePassingScore = tonumber(generalCfg().CodePassingScore) or 80,
+        drivingPassingScore = tonumber(generalCfg().DrivingPassingScore) or 85,
+        -- points du permis (34_21_license_points.lua) : nil sans permis
+        points = VFW.LicensePoints and VFW.LicensePoints.Get and VFW.LicensePoints.Get(xPlayer.identifier) or nil,
+        pointsHistory = VFW.LicensePoints and VFW.LicensePoints.History and VFW.LicensePoints.History(xPlayer.identifier, 20) or {},
+    }
 end)
 
 MiscB.Cb("dvm:getPlayerLicensesForDocument", function(source, targetServerId)
@@ -182,7 +207,12 @@ MiscB.Cb("dvm:getExamHistory", function(source)
         FROM dvm_exam_history WHERE identifier = ? ORDER BY id DESC LIMIT 50
     ]], { xPlayer.identifier })
 
-    return { history = rows }
+    for i = 1, #rows do
+        rows[i].passed = VFW.DB.IsSet(rows[i].passed)
+        rows[i].attempt_date = rows[i].created_at
+    end
+
+    return { success = true, history = rows }
 end)
 
 MiscB.Cb("dvm:startCodeExama", function(source, licenseType, paymentMethod)

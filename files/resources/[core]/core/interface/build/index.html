@@ -1538,6 +1538,128 @@
       })();
     </script>
     <script>
+      // Auto-école : page dédiée (interface/dvm/) qui remplace la tablette du bundle. Les messages de la tablette lui
+      // sont transmis et ne parviennent plus au bundle (stopImmediatePropagation : ce script est enregistré avant le
+      // module React). Le compteur d'erreurs et la carte de permis obtenue (dvm:mistakeCounter, dvm:showAchievement)
+      // restent au bundle. Les callbacks NUI du Lua de l'auto-école n'ont pas changé.
+      (function () {
+        var ACTIONS = ['nui:dvm-tablet:visible', 'nui:dvm-tablet:data', 'dvm:drivingExamResult', 'dvm:notification'];
+        var BASE = 'position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;padding:0;background:transparent;z-index:10012;';
+        var HIDDEN = BASE + 'display:none;pointer-events:none;';
+        var SHOWN = BASE + 'display:block;pointer-events:auto;';
+        var ready = false;
+        var pending = [];
+        var frame = document.createElement('iframe');
+        frame.id = 'dvm-menu';
+        frame.src = '../dvm/index.html';
+        frame.setAttribute('scrolling', 'no');
+        frame.style.cssText = HIDDEN;
+        frame.addEventListener('load', function () {
+          ready = true;
+          while (pending.length) {
+            var queued = pending.shift();
+            if (frame.contentWindow) frame.contentWindow.postMessage(queued, '*');
+          }
+        });
+        window.__nuiAppend(frame);
+        window.__uiDev.register(frame, 'dvm', function () { ready = false; });
+
+        function send(d) {
+          if (ready && frame.contentWindow) frame.contentWindow.postMessage(d, '*');
+          else pending.push(d);
+        }
+        function passive() {
+          frame.style.cssText = HIDDEN;
+          frame.blur();
+          window.focus();
+        }
+
+        window.addEventListener('message', function (e) {
+          var d = e && e.data;
+          if (!d || typeof d.action !== 'string') return;
+          if (d.action === 'dvmmenu:passive') {
+            if (e.source === frame.contentWindow) passive();
+            return;
+          }
+          if (d.action === 'core:branding:apply') { send(d); return; }
+          if (ACTIONS.indexOf(d.action) === -1) return;
+          send(d);
+          e.stopImmediatePropagation();
+          // seule l'ouverture affiche le cadre ; la page gère la fermeture (animation puis dvmmenu:passive) et ignore
+          // un résultat de conduite reçu tablette fermée (examen réussi : seule la carte de permis du bundle s'affiche)
+          if (d.action !== 'nui:dvm-tablet:visible' || !d.data) return;
+          frame.style.cssText = SHOWN;
+          setTimeout(function () {
+            if (frame.contentWindow) frame.contentWindow.focus();
+          }, 0);
+        });
+      })();
+    </script>
+    <script>
+      // Dynasty 8 : page dédiée (interface/dynasty/) qui remplace la tablette immobilière du bundle. Les messages
+      // dynastyTablet:* lui sont transmis et ne parviennent plus au bundle (stopImmediatePropagation : ce script est
+      // enregistré avant le module React). Les callbacks NUI (dynastyTablet:close, preview, createProperty…) n'ont pas
+      // changé. Tablette réduite et visite : cadre visible mais sans souris, pour ne rien bloquer en dessous.
+      (function () {
+        var ACTIONS = ['dynastyTablet:open', 'dynastyTablet:close', 'dynastyTablet:minimized', 'dynastyTablet:restore',
+          'dynastyTablet:showPreviewOverlay', 'dynastyTablet:hidePreviewOverlay'];
+        var BASE = 'position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;padding:0;background:transparent;z-index:10012;';
+        var HIDDEN = BASE + 'display:none;pointer-events:none;';
+        var SHOWN = BASE + 'display:block;pointer-events:auto;';
+        var OVERLAY = BASE + 'display:block;pointer-events:none;';
+        var ready = false;
+        var pending = [];
+        var frame = document.createElement('iframe');
+        frame.id = 'dynasty-menu';
+        frame.src = '../dynasty/index.html';
+        frame.setAttribute('scrolling', 'no');
+        frame.style.cssText = HIDDEN;
+        frame.addEventListener('load', function () {
+          ready = true;
+          while (pending.length) {
+            var queued = pending.shift();
+            if (frame.contentWindow) frame.contentWindow.postMessage(queued, '*');
+          }
+        });
+        window.__nuiAppend(frame);
+        window.__uiDev.register(frame, 'dynasty', function () { ready = false; });
+
+        function send(d) {
+          if (ready && frame.contentWindow) frame.contentWindow.postMessage(d, '*');
+          else pending.push(d);
+        }
+        function passive() {
+          frame.style.cssText = HIDDEN;
+          frame.blur();
+          window.focus();
+        }
+
+        window.addEventListener('message', function (e) {
+          var d = e && e.data;
+          if (!d || typeof d.action !== 'string') return;
+          if (d.action === 'dynastymenu:passive') {
+            if (e.source === frame.contentWindow) passive();
+            return;
+          }
+          if (d.action === 'core:branding:apply') { send(d); return; }
+          if (ACTIONS.indexOf(d.action) === -1) return;
+          send(d);
+          e.stopImmediatePropagation();
+          if (d.action === 'dynastyTablet:open' || d.action === 'dynastyTablet:restore') {
+            frame.style.cssText = SHOWN;
+            setTimeout(function () {
+              if (frame.contentWindow) frame.contentWindow.focus();
+            }, 0);
+          } else if (d.action === 'dynastyTablet:minimized' || d.action === 'dynastyTablet:showPreviewOverlay') {
+            frame.style.cssText = OVERLAY;
+            frame.blur();
+            window.focus();
+          }
+          // close / hidePreviewOverlay : la page termine son animation puis envoie dynastymenu:passive
+        });
+      })();
+    </script>
+    <script>
       // Fourrière : page dédiée (interface/pound/) qui remplace l'écran du bundle. Le message nui:pound:open lui est
       // transmis et ne parvient plus au bundle (stopImmediatePropagation : ce script est enregistré avant le module
       // React). Les callbacks NUI (pound:takeOutVehicle, nui:pound:close) n'ont pas changé.
@@ -1987,8 +2109,10 @@
       })();
     </script>
     <style id="mdt-apple-critical">
-      /* Ancienne tablette React : jamais visible */
-      .tablet-frame {
+      /* Ancienne tablette React : jamais visible.
+         Sauf l'auto-école : sa tablette porte aussi .tablet-frame, et la cacher ne laissait
+         que les ornements du châssis 3D au milieu de l'écran (bug signalé en 1.12.89). */
+      .tablet-frame:not(.dvm-tablet .tablet-frame) {
         display: none !important;
         visibility: hidden !important;
         pointer-events: none !important;
@@ -4523,6 +4647,7 @@
 
         var obs = new MutationObserver(function () {
           document.querySelectorAll('.tablet-frame').forEach(function (el) {
+            if (el.closest('.dvm-tablet')) return; // tablette de l'auto-école : à garder
             el.style.setProperty('display', 'none', 'important');
           });
         });
@@ -10509,12 +10634,14 @@
             || document.querySelector('.boss-panel-layout .main-content');
         }
 
+        // z-index 12001 : la coque de la tablette patron (.container-boss-panel) est à 12000 ; à 5002, la page
+        // Annonces était chargée mais dessinée sous la tablette (onglet vide).
         function placeOverHost() {
           var host = findHost();
           if (!host) return false;
           var r = host.getBoundingClientRect();
           if (r.width < 20 || r.height < 20) return false;
-          frame.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;border:0;margin:0;padding:0;background:#0e1117;z-index:5002;display:block;pointer-events:auto;border-top-right-radius:2rem;border-bottom-right-radius:2rem;';
+          frame.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;border:0;margin:0;padding:0;background:#0e1117;z-index:12001;display:block;pointer-events:auto;border-top-right-radius:2rem;border-bottom-right-radius:2rem;';
           overlayOn = true;
           return true;
         }

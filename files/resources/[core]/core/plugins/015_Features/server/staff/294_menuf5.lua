@@ -104,6 +104,12 @@ RegisterNetEvent("vfw:showDocumentToPlayer", function(targetId, documentType, do
     if not Staff29.Distance(source, target, 6.0) then return end
     if not Staff29.RateLimit(source, "showDocument", 1000) then return end
 
+    -- Permis : le solde de points vient du serveur, pas de la carte envoyée par le client
+    if cardType == "driver_license" then
+        local label = VFW.LicensePoints and VFW.LicensePoints.Label and VFW.LicensePoints.Label(xPlayer.identifier) or nil
+        documentData["Points"] = label
+    end
+
     documentViewers[source] = target
     xTarget.triggerEvent("vfw:displayDocument", documentType, documentData, cardType,
         cardLabel, photoUrl, licenseCategories)

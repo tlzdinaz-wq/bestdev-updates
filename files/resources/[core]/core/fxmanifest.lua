@@ -42,6 +42,10 @@ files {
     "interface/bank/**/*",
     "interface/gofast/index.html",
     "interface/gofast/**/*",
+    "interface/dvm/index.html",
+    "interface/dvm/**/*",
+    "interface/dynasty/index.html",
+    "interface/dynasty/**/*",
     "interface/ltd/index.html",
     "interface/ltd/**/*",
     -- Armurerie Ammu-Nation (page dediee, iframe de l'interface)

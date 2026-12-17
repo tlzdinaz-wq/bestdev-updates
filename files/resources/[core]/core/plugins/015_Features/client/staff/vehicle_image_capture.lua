@@ -315,7 +315,7 @@ RegisterNUICallback("gestion:images:generateVehicles", function(data, cb)
         cb({ ok = false, error = "Vous n'avez pas la permission de gérer les images." })
         return
     end
-    if job or (VFW.OutfitCaptureBusy and VFW.OutfitCaptureBusy()) then
+    if job or (VFW.OutfitCaptureBusy and VFW.OutfitCaptureBusy()) or (VFW.PropertyImageCaptureBusy and VFW.PropertyImageCaptureBusy()) then
         cb({ ok = false, error = "Une capture est déjà en cours." })
         return
     end
