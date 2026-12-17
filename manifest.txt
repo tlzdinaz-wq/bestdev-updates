@@ -1,4 +1,4 @@
-#version	1.12.89	2026-12-17T18:38:49.916Z
+#version	1.12.90	2026-12-17T18:48:05.276Z
 #protected	resources/[core]/core/config/**
 #protected	resources/[core]/core/plugins/015_Features/config/**
 #protected	resources/[core]/eve_bridge/config.lua
